@@ -32,23 +32,24 @@ import {
 import { SensorData, UserProfile, LeaderboardEntry } from '../types';
 import { weeklyAnalyticsData, categoryBreakdownData, leaderboardData } from '../data/mockData';
 import { CertificateModal } from './CertificateModal';
+import { CampusImpactMap } from './CampusImpactMap';
 
 interface AnalyticsViewProps {
   sensorData: SensorData;
   userProfile: UserProfile;
   totalResourcesShared: number;
-  totalOrganicWasteKg: number;
   totalMoneySavedRs: number;
   totalCo2SavedKg: number;
+  totalGreenCapitalRaisedRs?: number;
 }
 
 export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   sensorData,
   userProfile,
   totalResourcesShared,
-  totalOrganicWasteKg,
   totalMoneySavedRs,
   totalCo2SavedKg,
+  totalGreenCapitalRaisedRs = 0,
 }) => {
   const [timeframe, setTimeframe] = useState<'weekly' | 'monthly'>('weekly');
   const [activeModal, setActiveModal] = useState<'certificate' | 'report' | null>(null);
@@ -57,22 +58,22 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
   return (
     <div className="space-y-6 pb-24 animate-fadeIn">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-emerald-950 text-white shadow-xl">
+      {/* Header Banner with Moving Gradient */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-emerald-950 text-white shadow-xl animate-moving-gradient">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
             COSMOS Exhibition SDG 12 Analytics Suite
           </span>
           <h1 className="text-2xl font-extrabold text-white mt-1">Impact Analytics & AI Reporting</h1>
           <p className="text-xs text-emerald-100/90 mt-1 max-w-lg">
-            Real-time data telemetry tracking plastic recycling, resource reuse efficiency, organic waste processing, and financial savings.
+            Real-time data telemetry tracking plastic recycling, resource reuse efficiency, green investments, and financial savings.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveModal('report')}
-            className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 shadow-md transition-all"
+            className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 shadow-md transition-all backdrop-blur-sm"
           >
             <FileText className="w-4 h-4 text-emerald-300" />
             <span>Export Report (PDF)</span>
@@ -93,7 +94,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       </div>
 
       {/* Primary KPI Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Score</span>
           <p className="text-2xl font-black text-emerald-800 mt-1">{userProfile.sustainabilityScore}/100</p>
@@ -113,9 +114,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         </div>
 
         <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Organic Waste</span>
-          <p className="text-2xl font-black text-slate-900 mt-1">{totalOrganicWasteKg} kg</p>
-          <span className="text-[10px] text-slate-500">Mycelium Lab</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Green Capital</span>
+          <p className="text-2xl font-black text-emerald-700 mt-1">₹{totalGreenCapitalRaisedRs.toLocaleString()}</p>
+          <span className="text-[10px] text-slate-500">Green Bonds</span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
@@ -128,12 +129,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">CO₂ Reduced</span>
           <p className="text-2xl font-black text-teal-700 mt-1">{totalCo2SavedKg} kg</p>
           <span className="text-[10px] text-slate-500">Carbon Offset</span>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Green Points</span>
-          <p className="text-2xl font-black text-emerald-900 mt-1">{userProfile.greenPoints}</p>
-          <span className="text-[10px] text-slate-500">Awarded</span>
         </div>
       </div>
 
@@ -230,6 +225,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Campus Impact & Recycling Density Heat Map */}
+      <CampusImpactMap />
 
       {/* Department Leaderboard */}
       <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-4">

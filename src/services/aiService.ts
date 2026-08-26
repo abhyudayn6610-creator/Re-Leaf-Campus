@@ -8,8 +8,6 @@ export async function fetchAiSustainabilityInsights(sensorData: SensorData, tota
       body: JSON.stringify({
         bottleCount: sensorData.bottleCount,
         binFillPercent: sensorData.binFillPercent,
-        temperature: sensorData.temperature,
-        humidity: sensorData.humidity,
         totalResourcesShared,
       }),
     });
@@ -17,12 +15,8 @@ export async function fetchAiSustainabilityInsights(sensorData: SensorData, tota
     const data = await res.json();
     return data.insight || 'Maintain current sustainable practices across campus departments.';
   } catch (e) {
-    // Smart Fallback
     if (sensorData.binFillPercent > 80) {
       return `[AI Recommendation] The Recycling Bin is ${sensorData.binFillPercent}% full! Schedule a clearance request before the CJC COSMOS afternoon rush.`;
-    }
-    if (sensorData.humidity < 75) {
-      return `[AI Recommendation] Ambient humidity is at ${sensorData.humidity}%. Activate the Mycelium Lab fine-mist humidifier to ensure optimal biomass binding.`;
     }
     return `[AI Recommendation] Great sustainability balance! Sharing ${totalResourcesShared} resources has prevented ~145kg of CO₂ emissions across CHRIST Junior College.`;
   }
@@ -43,21 +37,19 @@ export async function fetchAiResourceMatch(searchQuery: string, category: string
   }
 }
 
-export async function fetchAiMyceliumAdvice(temp: number, humidity: number, substrateType: string): Promise<string> {
+export async function fetchAiGreenFinanceAdvice(investmentAmount: number, projectCategory: string, tenureYears: number, expectedInterestRate: number): Promise<string> {
   try {
-    const res = await fetch('/api/ai/mycelium-advisor', {
+    const res = await fetch('/api/ai/green-finance-advisor', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ temperature: temp, humidity, substrateType }),
+      body: JSON.stringify({ investmentAmount, projectCategory, tenureYears, expectedInterestRate }),
     });
     if (!res.ok) throw new Error('API request failed');
     const data = await res.json();
     return data.advice;
   } catch (e) {
-    if (humidity < 80) {
-      return `AI Climate Alert: Current humidity (${humidity}%) is slightly low for mycelium colonization. Increase misting frequency to achieve 85% RH for dense packaging structure.`;
-    }
-    return `AI Optimal Conditions: Temp ${temp}°C and RH ${humidity}% are ideal for transforming CJC canteen coffee grounds into sturdy biodegradable pots and packaging.`;
+    const si = ((investmentAmount * expectedInterestRate * tenureYears) / 100).toFixed(0);
+    return `AI Green Finance Analysis: An investment of ₹${investmentAmount} in ${projectCategory} yields ₹${si} in simple interest at ${expectedInterestRate}% p.a. over ${tenureYears} years, while funding tangible campus clean energy infrastructure.`;
   }
 }
 

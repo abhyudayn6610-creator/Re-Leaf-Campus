@@ -49,7 +49,7 @@ async function startServer() {
 
   // 1. AI General Sustainability Insights & Recommendations
   app.post('/api/ai/sustainability-insights', async (req, res) => {
-    const { bottleCount, binFillPercent, temperature, humidity, totalResourcesShared } = req.body;
+    const { bottleCount, binFillPercent, totalResourcesShared } = req.body;
     const cacheKey = `insights-${binFillPercent}-${bottleCount}-${totalResourcesShared}`;
 
     const cached = getCachedResponse(cacheKey);
@@ -60,7 +60,7 @@ async function startServer() {
     const fallbackResponse = {
       success: true,
       source: 'fallback',
-      insight: `[CJC Smart AI] Live sensor telemetry active: Ultrasonic bin fill is ${binFillPercent}%, temp ${temperature}°C. Reusing ${totalResourcesShared} lab items prevents ~145kg of CO₂ emissions across CHRIST Junior College.`,
+      insight: `[CJC Smart AI] Live sensor telemetry active: Ultrasonic bin fill is ${binFillPercent}%. Reusing ${totalResourcesShared} lab items prevents ~145kg of CO₂ emissions across CHRIST Junior College.`,
     };
 
     if (!ai) {
@@ -74,8 +74,6 @@ async function startServer() {
 Analyze the current live sensor data:
 - Plastic Bottle Count: ${bottleCount}
 - Ultrasonic Bin Fill: ${binFillPercent}%
-- DHT22 Temperature: ${temperature}°C
-- DHT22 Humidity: ${humidity}%
 - Shared Campus Resources: ${totalResourcesShared}
 
 Provide a concise, highly actionable, 2-sentence smart sustainability recommendation for students and campus administration to optimize resource efficiency and waste management.`,
@@ -137,10 +135,10 @@ Explain in 2 sentences why borrowing or sharing existing campus inventory from o
     }
   });
 
-  // 3. AI Mycelium Growth Advisor
-  app.post('/api/ai/mycelium-advisor', async (req, res) => {
-    const { temperature, humidity, substrateType } = req.body;
-    const cacheKey = `mycelium-${temperature}-${humidity}-${substrateType}`;
+  // 3. AI Green Finance & ESG Advisor
+  app.post('/api/ai/green-finance-advisor', async (req, res) => {
+    const { investmentAmount, projectCategory, tenureYears, expectedInterestRate } = req.body;
+    const cacheKey = `finance-${investmentAmount}-${projectCategory}-${tenureYears}`;
 
     const cached = getCachedResponse(cacheKey);
     if (cached) {
@@ -150,7 +148,7 @@ Explain in 2 sentences why borrowing or sharing existing campus inventory from o
     const fallbackResponse = {
       success: true,
       source: 'fallback',
-      advice: `Current climate parameters (${temperature}°C, ${humidity}% RH) are suitable for oyster mycelium colonizing canteen coffee grounds. Keep ambient humidity consistently above 80% to accelerate mycelial binding.`,
+      advice: `Investing ₹${investmentAmount || 2500} in ${projectCategory || 'Solar Clean Energy'} Green Bonds yields simple interest of ₹${((Number(investmentAmount || 2500) * Number(expectedInterestRate || 7.5) * Number(tenureYears || 2)) / 100).toFixed(0)} over ${tenureYears || 2} years while preventing direct fossil fuel carbon emissions!`,
     };
 
     if (!ai) {
@@ -160,13 +158,14 @@ Explain in 2 sentences why borrowing or sharing existing campus inventory from o
     try {
       const response = await ai.models.generateContent({
         model: 'gemini-3.6-flash',
-        contents: `You are an expert Mycelium Bio-Materials Specialist at CHRIST Junior College's Waste Lab.
-Substrate: ${substrateType || 'Canteen Coffee Grounds & Paper'}
-Current Live DHT22 Readings:
-- Temperature: ${temperature}°C
-- Humidity: ${humidity}%
+        contents: `You are the Re Leaf Campus Green Finance & ESG Economist for CHRIST Junior College COSMOS Exhibition (SDG 12 & Green Banking).
+A student or alumni is evaluating a Green Bond investment:
+- Project: ${projectCategory}
+- Principal Amount: ₹${investmentAmount}
+- Annual Simple Interest: ${expectedInterestRate}%
+- Tenure: ${tenureYears} years
 
-Give a specific, expert 2-sentence optimization advice for maximum mycelial growth density and converting organic waste into biodegradable packaging/pots.`,
+Provide a concise, 2-sentence financial & environmental impact breakdown explaining why this green debt instrument provides risk-adjusted return and tangible campus ESG impact.`,
       });
 
       const result = {

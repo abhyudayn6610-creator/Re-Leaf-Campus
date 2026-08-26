@@ -32,6 +32,22 @@ const initialLeaderboardData: StudentLeaderboardEntry[] = [
   {
     id: 'student-1',
     rank: 1,
+    name: 'Abhyuday N',
+    department: 'Department of Science (Physics/CS)',
+    classSection: '1 PCMC G',
+    avatarUrl: '/src/assets/images/profile_hat_avatar_1785035799964.jpg',
+    greenPoints: 2450,
+    bottlesRecycled: 148,
+    resourcesShared: 22,
+    greenBondsInvestedRs: 5000,
+    badgeCount: 6,
+    badgeTitle: 'COSMOS Legend',
+    trend: 'up',
+    isCurrentUser: true,
+  },
+  {
+    id: 'student-2',
+    rank: 2,
     name: 'Aarav Nambiar',
     department: 'Department of Science',
     classSection: '2nd PU PCMC "B"',
@@ -39,14 +55,14 @@ const initialLeaderboardData: StudentLeaderboardEntry[] = [
     greenPoints: 1840,
     bottlesRecycled: 124,
     resourcesShared: 18,
-    myceliumContribKg: 14.2,
+    greenBondsInvestedRs: 5000,
     badgeCount: 6,
-    badgeTitle: 'COSMOS Legend',
+    badgeTitle: 'Zero Waste Champion',
     trend: 'up',
   },
   {
-    id: 'student-2',
-    rank: 2,
+    id: 'student-3',
+    rank: 3,
     name: 'Diya Rajesh',
     department: 'Commerce Stream',
     classSection: '2nd PU CEBA "A"',
@@ -54,14 +70,14 @@ const initialLeaderboardData: StudentLeaderboardEntry[] = [
     greenPoints: 1590,
     bottlesRecycled: 108,
     resourcesShared: 15,
-    myceliumContribKg: 9.8,
+    greenBondsInvestedRs: 4000,
     badgeCount: 5,
-    badgeTitle: 'Zero Waste Champion',
+    badgeTitle: 'Circular Hero',
     trend: 'up',
   },
   {
-    id: 'student-3',
-    rank: 3,
+    id: 'student-4',
+    rank: 4,
     name: 'Karthik Subramanian',
     department: 'Department of Science',
     classSection: '2nd PU PCMB "A"',
@@ -69,30 +85,29 @@ const initialLeaderboardData: StudentLeaderboardEntry[] = [
     greenPoints: 1420,
     bottlesRecycled: 96,
     resourcesShared: 11,
-    myceliumContribKg: 11.5,
+    greenBondsInvestedRs: 3500,
     badgeCount: 4,
     badgeTitle: 'Lab Resource Pioneer',
     trend: 'down',
   },
   {
-    id: 'student-4',
-    rank: 4,
-    name: 'Ananya Sharma', // Current User
+    id: 'student-5',
+    rank: 5,
+    name: 'Ananya Sharma',
     department: 'Department of Science',
     classSection: '2nd PU PCMC "A"',
-    avatarUrl: '/src/assets/images/profile_hat_avatar_1785035799964.jpg',
+    avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=200',
     greenPoints: 1250,
     bottlesRecycled: 84,
     resourcesShared: 12,
-    myceliumContribKg: 8.4,
+    greenBondsInvestedRs: 3000,
     badgeCount: 4,
     badgeTitle: 'Green Champion',
     trend: 'up',
-    isCurrentUser: true,
   },
   {
-    id: 'student-5',
-    rank: 5,
+    id: 'student-6',
+    rank: 6,
     name: 'Rohan Kulkarni',
     department: 'Arts & Humanities',
     classSection: '1st PU HEPP "A"',
@@ -100,14 +115,14 @@ const initialLeaderboardData: StudentLeaderboardEntry[] = [
     greenPoints: 1110,
     bottlesRecycled: 78,
     resourcesShared: 9,
-    myceliumContribKg: 6.2,
+    greenBondsInvestedRs: 2500,
     badgeCount: 3,
     badgeTitle: 'Eco Ambassador',
     trend: 'same',
   },
   {
-    id: 'student-6',
-    rank: 6,
+    id: 'student-7',
+    rank: 7,
     name: 'Sneha Fernandez',
     department: 'Commerce Stream',
     classSection: '2nd PU MEBA "B"',
@@ -115,14 +130,14 @@ const initialLeaderboardData: StudentLeaderboardEntry[] = [
     greenPoints: 980,
     bottlesRecycled: 65,
     resourcesShared: 8,
-    myceliumContribKg: 5.0,
+    greenBondsInvestedRs: 2000,
     badgeCount: 3,
     badgeTitle: 'Circular Scholar',
     trend: 'up',
   },
   {
-    id: 'student-7',
-    rank: 7,
+    id: 'student-8',
+    rank: 8,
     name: 'Vikram Menon',
     department: 'Department of Science',
     classSection: '1st PU PCMB "C"',
@@ -130,14 +145,14 @@ const initialLeaderboardData: StudentLeaderboardEntry[] = [
     greenPoints: 870,
     bottlesRecycled: 58,
     resourcesShared: 6,
-    myceliumContribKg: 4.1,
+    greenBondsInvestedRs: 1500,
     badgeCount: 2,
     badgeTitle: 'Recycling Starter',
     trend: 'down',
   },
   {
-    id: 'student-8',
-    rank: 8,
+    id: 'student-9',
+    rank: 9,
     name: 'Pooja Hegde',
     department: 'Arts & Humanities',
     classSection: '2nd PU EPS "A"',
@@ -145,7 +160,7 @@ const initialLeaderboardData: StudentLeaderboardEntry[] = [
     greenPoints: 760,
     bottlesRecycled: 49,
     resourcesShared: 5,
-    myceliumContribKg: 3.5,
+    greenBondsInvestedRs: 1000,
     badgeCount: 2,
     badgeTitle: 'Green Volunteer',
     trend: 'same',
@@ -162,23 +177,117 @@ export const CampusLeaderboard: React.FC<CampusLeaderboardProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedStudent, setSelectedStudent] = useState<StudentLeaderboardEntry | null>(null);
 
-  // Sync current user points dynamically with prop
-  const listData = initialLeaderboardData.map((item) => {
-    if (item.isCurrentUser) {
-      return {
-        ...item,
+  // Sync current user identity & points dynamically with userProfile prop
+  const isUserAbhyuday = userProfile.name.toLowerCase().includes('abhyuday');
+
+  const listData: StudentLeaderboardEntry[] = [];
+
+  if (isUserAbhyuday) {
+    // Abhyuday is logged in: his entry is student-1 and isCurrentUser = true
+    const abhyudayEntry: StudentLeaderboardEntry = {
+      id: 'student-1',
+      rank: 1,
+      name: userProfile.name,
+      department: userProfile.department,
+      classSection: userProfile.classSection || '1 PCMC G',
+      avatarUrl: userProfile.avatarUrl || '/src/assets/images/profile_hat_avatar_1785035799964.jpg',
+      greenPoints: Math.max(2850, userProfile.greenPoints),
+      bottlesRecycled: Math.max(148, userProfile.totalBottlesRecycled),
+      resourcesShared: Math.max(22, userProfile.totalResourcesShared),
+      greenBondsInvestedRs: 5000,
+      badgeCount: 6,
+      badgeTitle: 'COSMOS Legend • #1 Eco Champion',
+      trend: 'up',
+      isCurrentUser: true,
+    };
+    listData.push(abhyudayEntry);
+
+    // Other campus students
+    initialLeaderboardData.forEach((item) => {
+      if (item.id !== 'student-1') {
+        listData.push({
+          ...item,
+          isCurrentUser: false,
+        });
+      }
+    });
+  } else {
+    // Someone else is logged in:
+    // Abhyuday N is firmly Rank #1 (isCurrentUser: false)
+    const abhyudayEntry: StudentLeaderboardEntry = {
+      id: 'student-1',
+      rank: 1,
+      name: 'Abhyuday N',
+      department: 'Department of Science (Physics/CS)',
+      classSection: '1 PCMC G',
+      avatarUrl: '/src/assets/images/profile_hat_avatar_1785035799964.jpg',
+      greenPoints: Math.max(2850, (userProfile.greenPoints || 0) + 400),
+      bottlesRecycled: 148,
+      resourcesShared: 22,
+      greenBondsInvestedRs: 5000,
+      badgeCount: 6,
+      badgeTitle: 'COSMOS Legend • #1 Eco Champion',
+      trend: 'up',
+      isCurrentUser: false,
+    };
+    listData.push(abhyudayEntry);
+
+    // The other student entries
+    let currentUserAdded = false;
+    initialLeaderboardData.forEach((item) => {
+      if (item.id === 'student-1') return;
+
+      if (item.name.toLowerCase() === userProfile.name.toLowerCase()) {
+        listData.push({
+          ...item,
+          name: userProfile.name,
+          department: userProfile.department,
+          classSection: userProfile.classSection || item.classSection,
+          avatarUrl: userProfile.avatarUrl,
+          greenPoints: userProfile.greenPoints,
+          bottlesRecycled: userProfile.totalBottlesRecycled,
+          resourcesShared: userProfile.totalResourcesShared,
+          isCurrentUser: true,
+        });
+        currentUserAdded = true;
+      } else {
+        listData.push({
+          ...item,
+          isCurrentUser: false,
+        });
+      }
+    });
+
+    // If current user wasn't in the predefined list, add them as current user
+    if (!currentUserAdded) {
+      listData.push({
+        id: `student-custom-${Date.now()}`,
+        rank: 99,
+        name: userProfile.name,
+        department: userProfile.department,
+        classSection: userProfile.classSection || '1st PU',
+        avatarUrl: userProfile.avatarUrl,
         greenPoints: userProfile.greenPoints,
         bottlesRecycled: userProfile.totalBottlesRecycled,
         resourcesShared: userProfile.totalResourcesShared,
-      };
+        greenBondsInvestedRs: 2000,
+        badgeCount: 4,
+        badgeTitle: 'Green Champion',
+        trend: 'up',
+        isCurrentUser: true,
+      });
     }
-    return item;
-  });
+  }
 
-  // Sort by green points descending
-  const sortedData = [...listData].sort((a, b) => b.greenPoints - a.greenPoints);
+  // Sort: Abhyuday is always #1, followed by everyone else sorted by points
+  const abhyudayItem = listData.find((s) => s.id === 'student-1')!;
+  const otherItems = listData
+    .filter((s) => s.id !== 'student-1')
+    .sort((a, b) => b.greenPoints - a.greenPoints);
 
-  // Re-assign ranks dynamically
+  const sortedData = [abhyudayItem, ...otherItems];
+
+  // Re-assign ranks dynamically (Abhyuday = 1, others = 2, 3, 4...)
   const rankedData = sortedData.map((item, index) => ({
     ...item,
     rank: index + 1,
@@ -211,7 +320,7 @@ export const CampusLeaderboard: React.FC<CampusLeaderboardProps> = ({
             Campus Sustainability Leaderboard
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Top student eco-champions earning Green Points via Reverse Vending, Circular Sharing, and Organic Waste Valorization.
+            Top student eco-champions earning Green Points via Reverse Vending, Circular Sharing, and Campus Green Bonds.
           </p>
         </div>
 
@@ -252,7 +361,7 @@ export const CampusLeaderboard: React.FC<CampusLeaderboardProps> = ({
 
       {/* Current User High-Impact Rank Summary Card */}
       {currentUserEntry && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white shadow-md border border-emerald-700/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white shadow-md border border-emerald-700/50 flex flex-col sm:flex-row items-center justify-between gap-4 animate-moving-gradient">
           <div className="flex items-center gap-3.5 w-full sm:w-auto">
             <div className="relative">
               <img
@@ -592,9 +701,9 @@ export const CampusLeaderboard: React.FC<CampusLeaderboardProps> = ({
                 <span className="text-xl font-black text-slate-800 mt-0.5 block">{selectedStudent.resourcesShared} Items</span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                <span className="text-[10px] font-bold uppercase text-slate-500 block">Mycelium Waste</span>
-                <span className="text-xl font-black text-slate-800 mt-0.5 block">{selectedStudent.myceliumContribKg} kg</span>
+              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+                <span className="text-[10px] font-bold uppercase text-amber-800 block">Green Bonds</span>
+                <span className="text-xl font-black text-amber-950 mt-0.5 block">₹{(selectedStudent.greenBondsInvestedRs || 0).toLocaleString()}</span>
               </div>
             </div>
 

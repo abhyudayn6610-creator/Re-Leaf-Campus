@@ -26,6 +26,7 @@ interface ResourcesViewProps {
   onReserveResource: (reservation: ResourceReservation) => void;
   onAddResource: (newResource: ResourceItem) => void;
   userDepartment: string;
+  userName?: string;
 }
 
 export const ResourcesView: React.FC<ResourcesViewProps> = ({
@@ -34,6 +35,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
   onReserveResource,
   onAddResource,
   userDepartment,
+  userName = 'Abhyuday N',
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ResourceCategory | 'All'>('All');
@@ -53,7 +55,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
   const [newCat, setNewCat] = useState<ResourceCategory>('Books');
   const [newDept, setNewDept] = useState(userDepartment);
   const [newLocation, setNewLocation] = useState('Central Library, 2nd Floor');
-  const [newOwner, setNewOwner] = useState('Ananya Sharma');
+  const [newOwner, setNewOwner] = useState(userName);
   const [newEstValue, setNewEstValue] = useState('1500');
   const [newDesc, setNewDesc] = useState('');
   const [addSuccessMsg, setAddSuccessMsg] = useState<string | null>(null);
@@ -126,7 +128,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
       resourceId: selectedResource.id,
       resourceTitle: selectedResource.title,
       category: selectedResource.category,
-      reservedBy: 'Ananya Sharma',
+      reservedBy: userName || 'Abhyuday N',
       department: userDepartment,
       reservationDate: new Date().toISOString().split('T')[0],
       returnDate: returnDate.toISOString().split('T')[0],
@@ -152,7 +154,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
       availability: 'Available',
       department: newDept.trim() || userDepartment,
       location: newLocation.trim() || 'Central Library',
-      ownerName: newOwner.trim() || 'Ananya Sharma',
+      ownerName: newOwner.trim() || userName || 'Abhyuday N',
       contactEmail: 'contact@christjc.edu.in',
       description: newDesc.trim() || 'Available for campus sharing under SDG 12.',
       co2SavedKg: Math.round((parsedVal / 250) * 10) / 10 || 6.5,

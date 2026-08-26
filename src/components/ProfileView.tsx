@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { UserProfile, ResourceReservation, RecyclingLog } from '../types';
 import { CertificateModal } from './CertificateModal';
+import { MilestoneProgressBar } from './MilestoneProgressBar';
 
 interface ProfileViewProps {
   userProfile: UserProfile;
@@ -33,6 +34,8 @@ interface ProfileViewProps {
   onApproveReservation?: (reservationId: string) => void;
   onAddPoints?: (pts: number) => void;
   onTriggerToast?: (title: string, message: string, type: 'points' | 'approval' | 'success', pts?: number) => void;
+  onNavigateToRecycling?: () => void;
+  onNavigateToResources?: () => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
@@ -44,6 +47,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onApproveReservation,
   onAddPoints,
   onTriggerToast,
+  onNavigateToRecycling,
+  onNavigateToResources,
 }) => {
   const [activeTab, setActiveTab] = useState<'badges' | 'reservations' | 'history' | 'rewards'>('badges');
   const [redemptionMsg, setRedemptionMsg] = useState<string | null>(null);
@@ -72,7 +77,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   return (
     <div className="space-y-6 pb-24 animate-fadeIn">
       {/* Profile Card Header */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-900 via-teal-900 to-emerald-950 text-white shadow-xl relative overflow-hidden border border-emerald-800/40">
+      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-900 via-teal-900 to-emerald-950 text-white shadow-xl relative overflow-hidden border border-emerald-800/40 animate-moving-gradient">
         <div className="flex flex-col sm:flex-row items-center gap-6">
           <img
             src={userProfile.avatarUrl}
@@ -162,6 +167,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Visual Green Point Milestone & Reward Tier Progress Bar */}
+      <MilestoneProgressBar
+        userProfile={userProfile}
+        onNavigateToRecycling={onNavigateToRecycling}
+        onNavigateToResources={onNavigateToResources}
+      />
 
       {/* Certificate Eligibility Status Box */}
       {isCertificateEligible ? (

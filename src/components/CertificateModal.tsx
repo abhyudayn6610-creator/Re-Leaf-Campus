@@ -92,11 +92,11 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         </div>
 
         {/* Printable Area */}
-        <div className="p-6 sm:p-10 overflow-y-auto flex-1 bg-amber-50/20" ref={printRef}>
+        <div className="p-6 sm:p-10 overflow-y-auto flex-1 bg-amber-50/20" id="printable-document" ref={printRef}>
           
           {/* CERTIFICATE VIEW */}
           {type === 'certificate' && (
-            <div className="relative p-8 sm:p-12 rounded-3xl bg-white border-8 border-double border-emerald-800 shadow-xl space-y-6 text-center overflow-hidden">
+            <div className="relative p-8 sm:p-12 rounded-3xl bg-white border-8 border-double border-emerald-800 shadow-xl space-y-6 text-center overflow-hidden print-certificate-frame">
               {/* Background watermark icon */}
               <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
                 <Leaf className="w-96 h-96 text-emerald-900" />
@@ -117,7 +117,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
               </div>
 
               {/* Divider */}
-              <div className="w-24 h-1 bg-gradient-to-r from-emerald-600 via-amber-500 to-emerald-600 mx-auto rounded-full" />
+              <div className="w-24 h-1 bg-gradient-to-r from-emerald-600 via-amber-500 to-emerald-600 animate-moving-gradient mx-auto rounded-full" />
 
               {/* Recipient details */}
               <div className="space-y-3 relative z-10">
@@ -145,7 +145,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                 <p>
                   has successfully achieved exemplary milestone leadership in campus sustainability, earning over{' '}
                   <strong className="text-emerald-800 font-black text-base">{userProfile.greenPoints} Green Points</strong>{' '}
-                  through active PET bottle smart reverse vending, circular equipment sharing, and organic waste divertion at CJC RELAF.
+                  through active PET bottle smart reverse vending, circular equipment sharing, and organic waste diversion at CJC RELAF.
                 </p>
               </div>
 
@@ -188,7 +188,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 
           {/* REPORT VIEW */}
           {type === 'report' && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-lg space-y-6">
+            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-lg space-y-6 print-report-frame">
               
               {/* Report Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-4 gap-4">
@@ -296,7 +296,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                   <div className="p-3 flex justify-between">
                     <div>
                       <strong className="text-amber-800">SDG 9: Industry, Innovation & Infrastructure</strong>
-                      <p className="text-[11px] text-slate-500">IoT reverse vending machine hardware & mycelium organic circularity.</p>
+                      <p className="text-[11px] text-slate-500">IoT reverse vending machine hardware, Campus Green Bonds & sustainable micro-insurance.</p>
                     </div>
                     <span className="font-bold text-amber-700">Innovator</span>
                   </div>

@@ -8,17 +8,41 @@ import { ResourcesView } from './components/ResourcesView';
 import { RecyclingView } from './components/RecyclingView';
 import { AnalyticsView } from './components/AnalyticsView';
 import { ProfileView } from './components/ProfileView';
+import { GreenBondView } from './components/GreenBondView';
+import { MicroInsuranceView } from './components/MicroInsuranceView';
+import { TaxRebateIncentiveView } from './components/TaxRebateIncentiveView';
 import { ToastContainer, ToastMessage } from './components/ToastContainer';
 
-import { SensorData, UserProfile, ResourceItem, ResourceReservation, RecyclingLog, MyceliumBatch } from './types';
+import {
+  SensorData,
+  UserProfile,
+  ResourceItem,
+  ResourceReservation,
+  RecyclingLog,
+  GreenBondProject,
+  GreenBondInvestment,
+  GreenCampusAsset,
+  InsuranceClaim,
+  InsurancePoolMetrics,
+  MessDiscountVoucher,
+  QRScanResult
+} from './types';
 import { bleService } from './services/bleService';
+import { offlineStorage } from './services/offlineStorageService';
+import { QRScannerModal } from './components/QRScannerModal';
+import { OfflineStorageModal } from './components/OfflineStorageModal';
 import {
   initialSensorData,
   initialUserProfile,
   initialResources,
   initialReservations,
-  initialMyceliumBatches,
   initialRecyclingLogs,
+  initialGreenBondProjects,
+  initialGreenBondInvestments,
+  initialCampusAssets,
+  initialInsuranceClaims,
+  initialInsurancePoolMetrics,
+  initialMessVouchers
 } from './data/mockData';
 
 export default function App() {
@@ -32,7 +56,10 @@ export default function App() {
       const saved = localStorage.getItem('cjc_relaf_user_profile');
       if (saved) {
         try {
-          return JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.name && parsed.name !== 'Ananya Sharma') {
+            return parsed;
+          }
         } catch (e) {
           console.warn('Could not parse stored profile', e);
         }
@@ -43,10 +70,89 @@ export default function App() {
 
   const [resources, setResources] = useState<ResourceItem[]>(initialResources);
   const [reservations, setReservations] = useState<ResourceReservation[]>(initialReservations);
-  const [myceliumBatches, setMyceliumBatches] = useState<MyceliumBatch[]>(initialMyceliumBatches);
   const [recyclingLogs, setRecyclingLogs] = useState<RecyclingLog[]>(initialRecyclingLogs);
+  
+  // Module 1: Campus Green Bond State
+  const [greenBondProjects, setGreenBondProjects] = useState<GreenBondProject[]>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('cjc_relaf_green_bond_projects');
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {
+          console.warn('Could not parse saved bond projects', e);
+        }
+      }
+    }
+    return initialGreenBondProjects;
+  });
+
+  const [greenBondInvestments, setGreenBondInvestments] = useState<GreenBondInvestment[]>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('cjc_relaf_green_bond_investments');
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {
+          console.warn('Could not parse saved bond investments', e);
+        }
+      }
+    }
+    return initialGreenBondInvestments;
+  });
+
+  // Module 2: Green Asset Micro-Insurance State
+  const [greenCampusAssets, setGreenCampusAssets] = useState<GreenCampusAsset[]>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('cjc_relaf_insured_assets');
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {
+          console.warn('Could not parse saved assets', e);
+        }
+      }
+    }
+    return initialCampusAssets;
+  });
+
+  const [insuranceClaims, setInsuranceClaims] = useState<InsuranceClaim[]>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('cjc_relaf_insurance_claims');
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {
+          console.warn('Could not parse saved claims', e);
+        }
+      }
+    }
+    return initialInsuranceClaims;
+  });
+
+  const [insurancePoolMetrics, setInsurancePoolMetrics] = useState<InsurancePoolMetrics>(initialInsurancePoolMetrics);
+
+  // Module 3: Mess Discount Vouchers State
+  const [messDiscountVouchers, setMessDiscountVouchers] = useState<MessDiscountVoucher[]>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('cjc_relaf_mess_vouchers');
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {
+          console.warn('Could not parse saved mess vouchers', e);
+        }
+      }
+    }
+    return initialMessVouchers;
+  });
+
   const [isBleModalOpen, setIsBleModalOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isQRModalOpen, setIsQRModalOpen] = useState(false);
+  const [isOfflineModalOpen, setIsOfflineModalOpen] = useState(false);
+  const [isOffline, setIsOffline] = useState(!offlineStorage.isOnline());
+  const [pendingSyncCount, setPendingSyncCount] = useState(offlineStorage.getPendingQueue().length);
 
   // Helper to trigger toast notifications
   const addToast = (toast: Omit<ToastMessage, 'id'>) => {
@@ -66,6 +172,85 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
+  // Update sync count and network status
+  useEffect(() => {
+    const unsubNet = offlineStorage.subscribeNetworkStatus((online) => {
+      setIsOffline(!online);
+      setPendingSyncCount(offlineStorage.getPendingQueue().length);
+    });
+
+    const interval = setInterval(() => {
+      setPendingSyncCount(offlineStorage.getPendingQueue().length);
+    }, 2500);
+
+    return () => {
+      unsubNet();
+      clearInterval(interval);
+    };
+  }, []);
+
+  // QR Code result handler
+  const handleQRScanResult = (result: QRScanResult) => {
+    switch (result.type) {
+      case 'RVM_BIN': {
+        const points = result.metadata?.pointsAwarded || 10;
+        handleAddPoints(points);
+        const newLog: RecyclingLog = {
+          id: `log-qr-${Date.now()}`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          bottleCount: 1,
+          pointsEarned: points,
+          user: userProfile.name,
+          department: userProfile.department,
+        };
+        handleAddRecyclingLog(newLog);
+        addToast({
+          title: 'QR Bottle Deposit Verified! 🍾',
+          message: `${result.title}. +${points} PTS added!`,
+          type: 'points',
+          points,
+        });
+        setActiveTab('recycling');
+        break;
+      }
+
+      case 'RESOURCE_ITEM':
+        addToast({
+          title: 'Campus Resource Located! 🔬',
+          message: `Scanned: "${result.title}". ${result.description}`,
+          type: 'info',
+        });
+        setActiveTab('resources');
+        break;
+
+      case 'GREEN_BOND':
+        addToast({
+          title: 'Green Bond QR Scanned! 🌿',
+          message: `Loaded Bond Project: "${result.title}".`,
+          type: 'approval',
+        });
+        setActiveTab('green-bonds');
+        break;
+
+      case 'MESS_VOUCHER':
+        addToast({
+          title: 'Cafeteria Voucher Verified! 🍛',
+          message: `${result.title}: ${result.description}`,
+          type: 'success',
+        });
+        setActiveTab('tax-rebates');
+        break;
+
+      default:
+        addToast({
+          title: 'QR Code Processed! 📲',
+          message: `Scanned: ${result.title} (${result.rawValue})`,
+          type: 'info',
+        });
+    }
+  };
+
+
   const handleUpdateProfile = (updatedProfile: Partial<UserProfile>) => {
     setUserProfile((prev) => {
       const newProfile = { ...prev, ...updatedProfile };
@@ -73,6 +258,88 @@ export default function App() {
         localStorage.setItem('cjc_relaf_user_profile', JSON.stringify(newProfile));
       }
       return newProfile;
+    });
+  };
+
+  // Handler for adding new Green Bond investment
+  const handleAddBondInvestment = (newInvestment: GreenBondInvestment) => {
+    setGreenBondInvestments((prev) => {
+      const updated = [newInvestment, ...prev];
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('cjc_relaf_green_bond_investments', JSON.stringify(updated));
+      }
+      return updated;
+    });
+
+    // Update project total raised and backer count
+    setGreenBondProjects((prev) => {
+      const updated = prev.map((proj) => {
+        if (proj.id === newInvestment.projectId) {
+          const newRaised = proj.totalRaisedRs + newInvestment.investedAmountRs;
+          return {
+            ...proj,
+            totalRaisedRs: newRaised,
+            investorCount: proj.investorCount + 1,
+            status: newRaised >= proj.targetGoalRs ? ('Fully Funded' as const) : ('Funding Active' as const),
+          };
+        }
+        return proj;
+      });
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('cjc_relaf_green_bond_projects', JSON.stringify(updated));
+      }
+      return updated;
+    });
+
+    addToast({
+      title: 'Green Bond Subscribed! 🌿',
+      message: `Invested ₹${newInvestment.investedAmountRs.toLocaleString()} into "${newInvestment.projectTitle}". Coupon: ${newInvestment.interestRate}% p.a.`,
+      type: 'approval',
+    });
+  };
+
+  // Handler for adding an Insurance Claim
+  const handleAddInsuranceClaim = (newClaim: InsuranceClaim) => {
+    setInsuranceClaims((prev) => {
+      const updated = [newClaim, ...prev];
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('cjc_relaf_insurance_claims', JSON.stringify(updated));
+      }
+      return updated;
+    });
+
+    addToast({
+      title: 'Micro-Insurance Claim Sanctioned! 🛡️',
+      message: `Net claim of ₹${newClaim.approvedPayoutRs.toLocaleString()} approved for ${newClaim.assetName}.`,
+      type: 'approval',
+    });
+  };
+
+  // Handler for redeeming Mess Discount Voucher
+  const handleRedeemMessVoucher = (newVoucher: MessDiscountVoucher, pointsCost: number) => {
+    setMessDiscountVouchers((prev) => {
+      const updated = [newVoucher, ...prev];
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('cjc_relaf_mess_vouchers', JSON.stringify(updated));
+      }
+      return updated;
+    });
+
+    setUserProfile((prev) => {
+      const updated = {
+        ...prev,
+        greenPoints: Math.max(0, prev.greenPoints - pointsCost),
+      };
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('cjc_relaf_user_profile', JSON.stringify(updated));
+      }
+      return updated;
+    });
+
+    addToast({
+      title: 'Mess Meal Voucher Generated! 🍽️',
+      message: `₹${newVoucher.discountValueRs} discount voucher generated for ${newVoucher.messCanteenLocation}!`,
+      type: 'success',
     });
   };
 
@@ -214,9 +481,9 @@ export default function App() {
     });
   };
 
-  const totalOrganicWasteKg = myceliumBatches.reduce((sum, b) => sum + b.weightKg, 0);
   const totalMoneySavedRs = resources.reduce((sum, r) => sum + r.estimatedValueRs, 0);
   const totalCo2SavedKg = Math.round(resources.reduce((sum, r) => sum + r.co2SavedKg, 0) + sensorData.bottleCount * 0.8);
+  const totalGreenCapitalRaisedRs = greenBondProjects.reduce((sum, p) => sum + p.totalRaisedRs, 0);
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-white">
@@ -226,6 +493,10 @@ export default function App() {
         userProfile={userProfile}
         onOpenBleModal={() => setIsBleModalOpen(true)}
         onOpenLoginModal={() => setIsLoginModalOpen(true)}
+        onOpenQRScanner={() => setIsQRModalOpen(true)}
+        onOpenOfflineStorage={() => setIsOfflineModalOpen(true)}
+        isOffline={isOffline}
+        pendingSyncCount={pendingSyncCount}
       />
 
       {/* Main View Container */}
@@ -235,11 +506,44 @@ export default function App() {
             sensorData={sensorData}
             userProfile={userProfile}
             totalResourcesShared={resources.length}
-            totalOrganicWasteKg={totalOrganicWasteKg}
+            totalGreenCapitalRaisedRs={totalGreenCapitalRaisedRs}
             totalMoneySavedRs={totalMoneySavedRs}
             totalCo2SavedKg={totalCo2SavedKg}
             onOpenBleModal={() => setIsBleModalOpen(true)}
             onNavigate={(tab) => setActiveTab(tab)}
+            onOpenQRScanner={() => setIsQRModalOpen(true)}
+            onOpenOfflineStorage={() => setIsOfflineModalOpen(true)}
+          />
+        )}
+
+        {/* Module 1: Campus Green Bond */}
+        {activeTab === 'green-bonds' && (
+          <GreenBondView
+            userProfile={userProfile}
+            projects={greenBondProjects}
+            investments={greenBondInvestments}
+            onAddInvestment={handleAddBondInvestment}
+            onAddPoints={handleAddPoints}
+          />
+        )}
+
+        {/* Module 2: Green Asset Micro-Insurance */}
+        {activeTab === 'micro-insurance' && (
+          <MicroInsuranceView
+            userProfile={userProfile}
+            assets={greenCampusAssets}
+            claims={insuranceClaims}
+            poolMetrics={insurancePoolMetrics}
+            onAddClaim={handleAddInsuranceClaim}
+          />
+        )}
+
+        {/* Module 3: Green Tax Rebates & Mess Incentives */}
+        {activeTab === 'tax-rebates' && (
+          <TaxRebateIncentiveView
+            userProfile={userProfile}
+            vouchers={messDiscountVouchers}
+            onRedeemVoucher={handleRedeemMessVoucher}
           />
         )}
 
@@ -250,16 +554,18 @@ export default function App() {
             onReserveResource={handleReserveResource}
             onAddResource={handleAddResource}
             userDepartment={userProfile.department}
+            userName={userProfile.name}
           />
         )}
 
         {activeTab === 'recycling' && (
           <RecyclingView
             sensorData={sensorData}
-            myceliumBatches={myceliumBatches}
             recyclingLogs={recyclingLogs}
+            userProfile={userProfile}
             onAddRecyclingLog={handleAddRecyclingLog}
             onAddPoints={handleAddPoints}
+            onOpenQRScanner={() => setIsQRModalOpen(true)}
           />
         )}
 
@@ -268,9 +574,9 @@ export default function App() {
             sensorData={sensorData}
             userProfile={userProfile}
             totalResourcesShared={resources.length}
-            totalOrganicWasteKg={totalOrganicWasteKg}
             totalMoneySavedRs={totalMoneySavedRs}
             totalCo2SavedKg={totalCo2SavedKg}
+            totalGreenCapitalRaisedRs={totalGreenCapitalRaisedRs}
           />
         )}
 
@@ -284,6 +590,8 @@ export default function App() {
             onApproveReservation={handleApproveReservation}
             onAddPoints={handleAddPoints}
             onTriggerToast={(title, message, type, pts) => addToast({ title, message, type, points: pts })}
+            onNavigateToRecycling={() => setActiveTab('recycling')}
+            onNavigateToResources={() => setActiveTab('resources')}
           />
         )}
       </main>
@@ -296,6 +604,9 @@ export default function App() {
         isOpen={isBleModalOpen}
         onClose={() => setIsBleModalOpen(false)}
         sensorData={sensorData}
+        userProfile={userProfile}
+        onAddRecyclingLog={handleAddRecyclingLog}
+        onAddPoints={handleAddPoints}
       />
 
       {/* Student Credentials Login Modal */}
@@ -306,7 +617,31 @@ export default function App() {
         onUpdateProfile={handleUpdateProfile}
       />
 
-      {/* Material Design 3 Bottom Navigation Bar */}
+      {/* QR Code Scanner Modal */}
+      <QRScannerModal
+        isOpen={isQRModalOpen}
+        onClose={() => setIsQRModalOpen(false)}
+        onScanSuccess={handleQRScanResult}
+        userProfile={userProfile}
+      />
+
+      {/* Offline Storage & Sync Queue Modal */}
+      <OfflineStorageModal
+        isOpen={isOfflineModalOpen}
+        onClose={() => setIsOfflineModalOpen(false)}
+        onSyncComplete={() => {
+          setPendingSyncCount(offlineStorage.getPendingQueue().length);
+          setIsOffline(!offlineStorage.isOnline());
+          addToast({
+            title: 'Storage Synchronized! 🔄',
+            message: 'All pending local actions successfully queued to server.',
+            type: 'success',
+          });
+        }}
+      />
+
+
+      {/* Bottom Navigation Bar */}
       <BottomNav activeTab={activeTab} onSelectTab={(tab) => setActiveTab(tab)} />
     </div>
   );

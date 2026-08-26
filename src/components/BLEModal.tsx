@@ -19,16 +19,26 @@ import {
   ShieldAlert,
   Info
 } from 'lucide-react';
-import { SensorData } from '../types';
+import { SensorData, UserProfile, RecyclingLog } from '../types';
 import { bleService, ESP32_BLE_CONFIG } from '../services/bleService';
 
 interface BLEModalProps {
   isOpen: boolean;
   onClose: () => void;
   sensorData: SensorData;
+  userProfile?: UserProfile;
+  onAddRecyclingLog?: (log: RecyclingLog) => void;
+  onAddPoints?: (points: number) => void;
 }
 
-export const BLEModal: React.FC<BLEModalProps> = ({ isOpen, onClose, sensorData }) => {
+export const BLEModal: React.FC<BLEModalProps> = ({
+  isOpen,
+  onClose,
+  sensorData,
+  userProfile,
+  onAddRecyclingLog,
+  onAddPoints,
+}) => {
   const [activeTab, setActiveTab] = useState<'connect' | 'hardware' | 'firmware' | 'serial'>('connect');
   const [logs, setLogs] = useState<string[]>([
     `[${new Date().toLocaleTimeString()}] ESP32 Web Bluetooth Engine initialized.`,
@@ -90,6 +100,19 @@ export const BLEModal: React.FC<BLEModalProps> = ({ isOpen, onClose, sensorData 
     const res = await bleService.depositBottle();
     if (res.success) {
       addLog(`PET Bottle deposited! Servo flap cycled. Bin Fill: ${sensorData.binFillPercent}%`);
+      if (onAddPoints) {
+        onAddPoints(res.points);
+      }
+      if (onAddRecyclingLog) {
+        onAddRecyclingLog({
+          id: `log-ble-${Date.now()}`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          bottleCount: 1,
+          pointsEarned: 10,
+          user: userProfile?.name || 'Abhyuday N',
+          department: userProfile?.department || 'Department of Science',
+        });
+      }
     } else {
       addLog('Deposit rejected: Bin is 100% full!');
     }
@@ -382,7 +405,7 @@ void loop() {
                           </span>
                         </div>
                         <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                          Test full RVM sensor triggers (ultrasonic, DHT22, servo gate) using simulated ESP32 hardware telemetry.
+                          Test full RVM sensor triggers (ultrasonic bin level, IR proximity, servo gate) using simulated ESP32 hardware telemetry.
                         </p>
                       </div>
 
@@ -474,17 +497,11 @@ void loop() {
                   Active ESP32 Sensor Peripherals & Pinouts
                 </h3>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
                     <span className="text-[10px] uppercase font-bold text-emerald-800 block">HC-SR04 Ultrasonic</span>
                     <p className="font-extrabold text-base text-slate-900 mt-1">{sensorData.binFillPercent}% Full</p>
                     <span className="text-[10px] text-slate-400 block font-mono mt-0.5">Pins 12 (Trig) / 13 (Echo)</span>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                    <span className="text-[10px] uppercase font-bold text-teal-800 block">DHT22 Temp/Humidity</span>
-                    <p className="font-extrabold text-base text-slate-900 mt-1">{sensorData.temperature}°C / {sensorData.humidity}%</p>
-                    <span className="text-[10px] text-slate-400 block font-mono mt-0.5">Pin 4 (Data)</span>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
@@ -548,41 +565,6 @@ void loop() {
                       onChange={(e) => bleService.setBinFillLevel(Number(e.target.value))}
                       className="w-full accent-emerald-600 cursor-pointer"
                     />
-                  </div>
-
-                  {/* DHT22 Sliders */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                      <div className="flex justify-between font-bold text-slate-800">
-                        <span>DHT22 Temp</span>
-                        <span className="text-emerald-700">{sensorData.temperature}°C</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="15"
-                        max="40"
-                        step="0.5"
-                        value={sensorData.temperature}
-                        onChange={(e) => bleService.setDht22Sensors(Number(e.target.value), sensorData.humidity)}
-                        className="w-full accent-teal-600 cursor-pointer"
-                      />
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                      <div className="flex justify-between font-bold text-slate-800">
-                        <span>DHT22 Humidity</span>
-                        <span className="text-emerald-700">{sensorData.humidity}%</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="30"
-                        max="98"
-                        step="0.5"
-                        value={sensorData.humidity}
-                        onChange={(e) => bleService.setDht22Sensors(sensorData.temperature, Number(e.target.value))}
-                        className="w-full accent-teal-600 cursor-pointer"
-                      />
-                    </div>
                   </div>
                 </div>
               </div>
