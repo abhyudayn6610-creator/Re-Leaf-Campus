@@ -688,10 +688,10 @@ export const GreenBondView: React.FC<GreenBondViewProps> = ({
       {/* ================= CERTIFICATE MODAL ================= */}
       {viewingCertificate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 overflow-hidden shadow-2xl border-4 border-double border-emerald-700 space-y-6 text-center relative">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 overflow-visible shadow-2xl border-4 border-double border-emerald-700 space-y-6 text-center relative print-certificate-frame" id="printable-document">
             <button
               onClick={() => setViewingCertificate(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors"
+              className="absolute top-4 right-4 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors print:hidden"
             >
               <X className="w-4 h-4" />
             </button>
@@ -739,7 +739,7 @@ export const GreenBondView: React.FC<GreenBondViewProps> = ({
               <span>Maturity Date: {viewingCertificate.maturityDate}</span>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-2 print:hidden">
               <button
                 onClick={() => window.print()}
                 className="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md"

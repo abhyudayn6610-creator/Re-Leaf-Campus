@@ -55,7 +55,14 @@
   animation: pulseGlow 2.5s ease-in-out infinite;
 }
 
-/* PRINT STYLESHEET: Print ONLY the isolated Certificate or Report with borders, nothing else */
+/* =========================================================================
+   PRINT STYLESHEET: Pristine Full-Page Certificate & Report Printing
+   ========================================================================= */
+@page {
+  size: A4 portrait;
+  margin: 8mm 10mm;
+}
+
 @media print {
   html, body {
     background: #ffffff !important;
@@ -63,63 +70,109 @@
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
+    min-height: 100% !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Hide everything in the body by default */
-  body * {
-    visibility: hidden !important;
-  }
-
-  /* Make printable document container visible and full-page */
-  #printable-document,
-  #printable-document * {
-    visibility: visible !important;
-  }
-
-  #printable-document {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
+  /* Universal reset for modal overlay wrappers during print so content flows naturally */
+  #root,
+  .fixed,
+  .overflow-y-auto,
+  .overflow-hidden,
+  .overflow-x-auto,
+  .max-h-\[90vh\],
+  .max-h-\[85vh\],
+  .max-h-screen,
+  .min-h-screen {
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
-    padding: 24px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    transform: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Hide app navigation, background headers, buttons, and interactive controls */
+  header,
+  nav,
+  aside,
+  button,
+  .print\:hidden,
+  .no-print,
+  .print-hide {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Hide background elements when printable document is active */
+  body:has(#printable-document) > #root > *:not(:has(#printable-document)) {
+    display: none !important;
+  }
+
+  #printable-document {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    max-width: 780px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
     background: #ffffff !important;
     box-shadow: none !important;
     border: none !important;
-    display: block !important;
-    z-index: 9999999 !important;
+    overflow: visible !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .print-certificate-frame {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
     border: 6px double #065f46 !important;
-    border-radius: 16px !important;
-    padding: 32px !important;
+    border-radius: 18px !important;
+    padding: 24px 28px !important;
     background: #ffffff !important;
     box-shadow: none !important;
     page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    overflow: visible !important;
+    margin: 0 auto !important;
   }
 
   .print-report-frame {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
     border: 2px solid #cbd5e1 !important;
-    border-radius: 16px !important;
-    padding: 24px !important;
+    border-radius: 18px !important;
+    padding: 22px 26px !important;
     background: #ffffff !important;
     box-shadow: none !important;
     page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    overflow: visible !important;
+    margin: 0 auto !important;
   }
 
-  /* Strictly suppress interactive / UI controls */
-  .no-print,
-  .print-hide,
-  button,
-  header,
-  nav,
-  footer,
-  aside {
-    display: none !important;
+  /* Preserve full color fills for badges, headers, and backgrounds */
+  .bg-emerald-50,
+  .bg-emerald-100,
+  .bg-amber-50,
+  .bg-amber-100,
+  .bg-slate-50,
+  .bg-slate-100 {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }

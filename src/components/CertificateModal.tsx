@@ -92,26 +92,26 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         </div>
 
         {/* Printable Area */}
-        <div className="p-6 sm:p-10 overflow-y-auto flex-1 bg-amber-50/20" id="printable-document" ref={printRef}>
+        <div className="p-4 sm:p-8 md:p-10 overflow-y-auto flex-1 bg-amber-50/20" id="printable-document" ref={printRef}>
           
           {/* CERTIFICATE VIEW */}
           {type === 'certificate' && (
-            <div className="relative p-8 sm:p-12 rounded-3xl bg-white border-8 border-double border-emerald-800 shadow-xl space-y-6 text-center overflow-hidden print-certificate-frame">
+            <div className="relative p-6 sm:p-10 md:p-12 rounded-3xl bg-white border-8 border-double border-emerald-800 shadow-xl space-y-5 text-center overflow-visible print-certificate-frame max-w-2xl mx-auto">
               {/* Background watermark icon */}
               <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
-                <Leaf className="w-96 h-96 text-emerald-900" />
+                <Leaf className="w-80 h-80 text-emerald-900" />
               </div>
 
               {/* Certificate Top Header */}
-              <div className="space-y-2 relative z-10">
+              <div className="space-y-1.5 relative z-10">
                 <div className="flex items-center justify-center gap-2 text-emerald-800 font-extrabold text-xs tracking-widest uppercase">
                   <School className="w-4 h-4" />
                   <span>CHRIST JUNIOR COLLEGE, BENGALURU</span>
                 </div>
-                <h1 className="text-2xl sm:text-4xl font-serif font-black text-slate-900 tracking-tight text-emerald-950">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black text-slate-900 tracking-tight text-emerald-950">
                   Green Champion Certificate
                 </h1>
-                <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-amber-700">
                   SDG 12 & 13 Environmental Leadership Honor
                 </p>
               </div>
@@ -120,28 +120,28 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
               <div className="w-24 h-1 bg-gradient-to-r from-emerald-600 via-amber-500 to-emerald-600 animate-moving-gradient mx-auto rounded-full" />
 
               {/* Recipient details */}
-              <div className="space-y-3 relative z-10">
+              <div className="space-y-2.5 relative z-10">
                 <p className="text-xs text-slate-600 font-medium">This is to officially certify that</p>
                 
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-emerald-900 underline decoration-amber-400 decoration-2 underline-offset-8">
                   {userProfile.name}
                 </h2>
 
-                <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-mono font-bold text-slate-700 pt-1">
-                  <span className="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-lg border border-emerald-200">
-                    Register No: {userProfile.idNumber}
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-mono font-bold text-slate-700 pt-1">
+                  <span className="bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-lg border border-emerald-200">
+                    Reg No: {userProfile.idNumber}
                   </span>
-                  <span className="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-lg border border-emerald-200">
+                  <span className="bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-lg border border-emerald-200">
                     Class: {userProfile.classSection || '1 PCMC G'}
                   </span>
-                  <span className="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-lg border border-emerald-200">
+                  <span className="bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-lg border border-emerald-200">
                     {userProfile.department}
                   </span>
                 </div>
               </div>
 
               {/* Award Description */}
-              <div className="max-w-xl mx-auto space-y-3 relative z-10 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <div className="max-w-xl mx-auto space-y-2 relative z-10 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <p>
                   has successfully achieved exemplary milestone leadership in campus sustainability, earning over{' '}
                   <strong className="text-emerald-800 font-black text-base">{userProfile.greenPoints} Green Points</strong>{' '}
@@ -150,36 +150,36 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
               </div>
 
               {/* Key Metrics Ribbon */}
-              <div className="grid grid-cols-3 gap-3 max-w-lg mx-auto py-3 bg-emerald-50/80 rounded-2xl border border-emerald-200/80 relative z-10 text-center">
-                <div>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 max-w-lg mx-auto py-2.5 sm:py-3 bg-emerald-50/90 rounded-2xl border border-emerald-200/80 relative z-10 text-center">
+                <div className="p-1">
                   <span className="text-[10px] uppercase font-bold text-emerald-700 block">Total Recycled</span>
-                  <span className="font-extrabold text-sm text-slate-900">{totalBottlesRecycled} Bottles</span>
+                  <span className="font-extrabold text-xs sm:text-sm text-slate-900">{totalBottlesRecycled} Bottles</span>
                 </div>
-                <div>
+                <div className="p-1">
                   <span className="text-[10px] uppercase font-bold text-emerald-700 block">CO₂ Reduced</span>
-                  <span className="font-extrabold text-sm text-slate-900">{totalCo2SavedKg} kg</span>
+                  <span className="font-extrabold text-xs sm:text-sm text-slate-900">{totalCo2SavedKg} kg</span>
                 </div>
-                <div>
+                <div className="p-1">
                   <span className="text-[10px] uppercase font-bold text-emerald-700 block">Eco Rating</span>
-                  <span className="font-extrabold text-sm text-amber-600">{userProfile.sustainabilityScore}/100</span>
+                  <span className="font-extrabold text-xs sm:text-sm text-amber-600">{userProfile.sustainabilityScore}/100</span>
                 </div>
               </div>
 
               {/* Seal & Signatures Footer */}
-              <div className="pt-6 border-t border-emerald-100 grid grid-cols-2 items-end justify-between gap-4 relative z-10 text-left">
+              <div className="pt-4 sm:pt-5 border-t border-emerald-100 grid grid-cols-2 items-end justify-between gap-4 relative z-10 text-left">
                 <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold text-[11px] border border-amber-300">
-                    <ShieldCheck className="w-4 h-4 text-amber-600" />
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold text-[10px] sm:text-[11px] border border-amber-300">
+                    <ShieldCheck className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
                     <span>CJC RELAF Official Seal</span>
                   </div>
                   <p className="text-[10px] text-slate-400 font-mono">Verified ID: CJC-CERT-2026-9821</p>
-                  <p className="text-[10px] text-slate-400 font-mono">Date: July 2026</p>
+                  <p className="text-[10px] text-slate-400 font-mono">Date: August 2026</p>
                 </div>
 
-                <div className="text-right space-y-1">
-                  <div className="font-serif italic font-extrabold text-emerald-950 text-sm">Fr. Principal / Director</div>
-                  <p className="text-[11px] font-bold text-slate-700">CHRIST Junior College, Bengaluru</p>
-                  <p className="text-[10px] text-slate-500">COSMOS 2026 SDG 12 Exhibition Committee</p>
+                <div className="text-right space-y-0.5">
+                  <div className="font-serif italic font-extrabold text-emerald-950 text-xs sm:text-sm">Fr. Principal / Director</div>
+                  <p className="text-[10px] sm:text-[11px] font-bold text-slate-700">CHRIST Junior College, Bengaluru</p>
+                  <p className="text-[9px] sm:text-[10px] text-slate-500">COSMOS 2026 SDG 12 Committee</p>
                 </div>
               </div>
 
@@ -188,123 +188,123 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 
           {/* REPORT VIEW */}
           {type === 'report' && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-lg space-y-6 print-report-frame">
+            <div className="p-5 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-lg space-y-5 print-report-frame max-w-2xl mx-auto overflow-visible">
               
               {/* Report Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-4 gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-3.5 gap-3">
                 <div>
-                  <div className="flex items-center gap-2 text-emerald-800 font-extrabold text-xs tracking-wider uppercase">
+                  <div className="flex items-center gap-1.5 text-emerald-800 font-extrabold text-xs tracking-wider uppercase">
                     <School className="w-4 h-4" />
                     <span>CHRIST JUNIOR COLLEGE • RELAF</span>
                   </div>
-                  <h1 className="text-xl font-black text-slate-900 mt-1">
+                  <h1 className="text-lg sm:text-xl font-black text-slate-900 mt-0.5">
                     Student Sustainability Impact Report
                   </h1>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[11px] sm:text-xs text-slate-500">
                     Generated for COSMOS 2026 Science Exhibition & SDG 12 Audit
                   </p>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-right">
-                  <span className="text-[10px] uppercase font-bold text-emerald-700 block">Document Status</span>
-                  <span className="font-bold text-xs text-emerald-900 flex items-center justify-end gap-1">
+                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 sm:text-right self-start sm:self-auto">
+                  <span className="text-[9px] uppercase font-bold text-emerald-700 block">Document Status</span>
+                  <span className="font-bold text-xs text-emerald-900 flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Verified Active Log
                   </span>
                 </div>
               </div>
 
               {/* Student Metadata Card */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Student Name</span>
-                  <span className="font-bold text-slate-900">{userProfile.name}</span>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase block">Student Name</span>
+                  <span className="font-bold text-slate-900 truncate block">{userProfile.name}</span>
                 </div>
 
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Register Number</span>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase block">Register Number</span>
                   <span className="font-mono font-bold text-emerald-800">{userProfile.idNumber}</span>
                 </div>
 
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Class & Section</span>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase block">Class & Section</span>
                   <span className="font-bold text-slate-900">{userProfile.classSection || '1 PCMC G'}</span>
                 </div>
 
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Department</span>
-                  <span className="font-bold text-slate-900">{userProfile.department}</span>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase block">Department</span>
+                  <span className="font-bold text-slate-900 truncate block">{userProfile.department}</span>
                 </div>
               </div>
 
               {/* Impact Summary Statistics */}
-              <div className="space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+              <div className="space-y-2">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   Key Sustainability Performance Indicators (KPIs)
                 </h3>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-center">
-                    <span className="text-xs font-bold text-emerald-800 block">Green Points</span>
-                    <span className="text-2xl font-black text-emerald-900">{userProfile.greenPoints}</span>
-                    <span className="text-[10px] text-emerald-700 block mt-0.5">PTS Balance</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="p-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-center">
+                    <span className="text-[11px] font-bold text-emerald-800 block">Green Points</span>
+                    <span className="text-xl sm:text-2xl font-black text-emerald-900">{userProfile.greenPoints}</span>
+                    <span className="text-[9px] text-emerald-700 block mt-0.5">PTS Balance</span>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-center">
-                    <span className="text-xs font-bold text-emerald-800 block">PET Recycled</span>
-                    <span className="text-2xl font-black text-slate-900">{totalBottlesRecycled}</span>
-                    <span className="text-[10px] text-slate-500 block mt-0.5">Bottles</span>
+                  <div className="p-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-center">
+                    <span className="text-[11px] font-bold text-emerald-800 block">PET Recycled</span>
+                    <span className="text-xl sm:text-2xl font-black text-slate-900">{totalBottlesRecycled}</span>
+                    <span className="text-[9px] text-slate-500 block mt-0.5">Bottles</span>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-center">
-                    <span className="text-xs font-bold text-emerald-800 block">CO₂ Prevented</span>
-                    <span className="text-2xl font-black text-teal-800">{totalCo2SavedKg} kg</span>
-                    <span className="text-[10px] text-teal-600 block mt-0.5">Carbon Offset</span>
+                  <div className="p-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-center">
+                    <span className="text-[11px] font-bold text-emerald-800 block">CO₂ Prevented</span>
+                    <span className="text-xl sm:text-2xl font-black text-teal-800">{totalCo2SavedKg} kg</span>
+                    <span className="text-[9px] text-teal-600 block mt-0.5">Carbon Offset</span>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-center">
-                    <span className="text-xs font-bold text-emerald-800 block">Campus Savings</span>
-                    <span className="text-2xl font-black text-emerald-800">₹{totalMoneySavedRs}</span>
-                    <span className="text-[10px] text-emerald-600 block mt-0.5">Resource Sharing</span>
+                  <div className="p-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-center">
+                    <span className="text-[11px] font-bold text-emerald-800 block">Campus Savings</span>
+                    <span className="text-xl sm:text-2xl font-black text-emerald-800">₹{totalMoneySavedRs}</span>
+                    <span className="text-[9px] text-emerald-600 block mt-0.5">Resource Sharing</span>
                   </div>
                 </div>
               </div>
 
               {/* SDG Alignment Table */}
-              <div className="space-y-2 text-xs">
-                <h3 className="font-bold uppercase tracking-wider text-slate-600">
+              <div className="space-y-1.5 text-xs">
+                <h3 className="font-bold uppercase tracking-wider text-slate-600 text-[11px]">
                   United Nations SDG Alignment Breakdown
                 </h3>
                 <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden bg-white">
-                  <div className="p-3 bg-slate-50 font-bold flex justify-between text-slate-700">
+                  <div className="p-2.5 bg-slate-50 font-bold flex justify-between text-slate-700 text-[11px]">
                     <span>UN Sustainable Development Goal</span>
                     <span>Contribution Area</span>
                   </div>
-                  <div className="p-3 flex justify-between">
+                  <div className="p-2.5 flex justify-between gap-2">
                     <div>
-                      <strong className="text-emerald-800">SDG 12: Responsible Consumption</strong>
-                      <p className="text-[11px] text-slate-500">PET plastic reverse vending & campus lab asset sharing repository.</p>
+                      <strong className="text-emerald-800 block">SDG 12: Responsible Consumption & Production</strong>
+                      <p className="text-[10px] text-slate-500">PET plastic reverse vending & campus lab asset circularity.</p>
                     </div>
-                    <span className="font-bold text-emerald-700">High Impact</span>
+                    <span className="font-bold text-emerald-700 text-[11px] flex-shrink-0">High Impact</span>
                   </div>
-                  <div className="p-3 flex justify-between">
+                  <div className="p-2.5 flex justify-between gap-2">
                     <div>
-                      <strong className="text-teal-800">SDG 13: Climate Action</strong>
-                      <p className="text-[11px] text-slate-500">Reduction in microplastic incineration & embodied carbon offset.</p>
+                      <strong className="text-teal-800 block">SDG 13: Climate Action</strong>
+                      <p className="text-[10px] text-slate-500">Reduction in microplastic pollution & embodied carbon offset.</p>
                     </div>
-                    <span className="font-bold text-teal-700">Verified Offset</span>
+                    <span className="font-bold text-teal-700 text-[11px] flex-shrink-0">Verified Offset</span>
                   </div>
-                  <div className="p-3 flex justify-between">
+                  <div className="p-2.5 flex justify-between gap-2">
                     <div>
-                      <strong className="text-amber-800">SDG 9: Industry, Innovation & Infrastructure</strong>
-                      <p className="text-[11px] text-slate-500">IoT reverse vending machine hardware, Campus Green Bonds & sustainable micro-insurance.</p>
+                      <strong className="text-amber-800 block">SDG 9: Industry, Innovation & Infrastructure</strong>
+                      <p className="text-[10px] text-slate-500">IoT reverse vending hardware, Green Bonds & micro-insurance pool.</p>
                     </div>
-                    <span className="font-bold text-amber-700">Innovator</span>
+                    <span className="font-bold text-amber-700 text-[11px] flex-shrink-0">Innovator</span>
                   </div>
                 </div>
               </div>
 
               {/* Report Footer */}
-              <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-400">
+              <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-400">
                 <span>RELAF System Timestamp: {new Date().toLocaleDateString()}</span>
                 <span>Page 1 of 1 • CJC COSMOS 2026 Audit Report</span>
               </div>
