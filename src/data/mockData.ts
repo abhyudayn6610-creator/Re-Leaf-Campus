@@ -21,11 +21,8 @@ export const initialSensorData: SensorData = {
   binFillPercent: 48,
   temperature: 25.8,
   humidity: 84.0,
-  isIrTriggered: false,
-  servoAngle: 0,
   systemStatus: 'Ready',
-  bleStatus: 'Disconnected',
-  deviceName: 'ESP32_CJC_RELAF_01',
+  deviceName: 'CJC_RELAF_RVM_01',
   lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
 };
 
@@ -140,7 +137,7 @@ export const initialResources: ResourceItem[] = [
     location: 'CS Lab 3, Shelf IoT-A',
     ownerName: 'Prof. Suresh Kumar',
     contactEmail: 'cs.dept@christjc.edu.in',
-    description: 'Includes 45 modular sensors, servo motors, environmental sensors, ultrasonic, ESP32 boards for STEM and robotics projects.',
+    description: 'Includes 45 modular sensors, environmental sensors, ESP32 boards for STEM and robotics projects.',
     co2SavedKg: 12.0,
     estimatedValueRs: 6500,
   },
@@ -473,14 +470,14 @@ export const initialCampusAssets: GreenCampusAsset[] = [
     assetCategory: 'Reverse Vending',
     location: 'Main Cafeteria Foyer',
     replacementValueRs: 95000,
-    baseRiskPercent: 3.5, // Hazard: Servo motor jam, sensor glass scratch, liquid spills
+    baseRiskPercent: 3.5, // Hazard: Mechanical jam, sensor glass scratch, liquid spills
     adminMarginPercent: 1.0,
     totalAnnualPremiumRatePercent: 4.5,
     calculatedAnnualPremiumRs: 4275, // 95,000 * 4.5%
     sumInsuredRs: 95000,
     activePolicyNumber: 'CJC-INS-RVM-2026-02',
     coverageStatus: 'Fully Covered',
-    incidentRiskFactors: ['Servo gear breakage', 'Liquid contamination in optical sensor', 'Compactor jam'],
+    incidentRiskFactors: ['Mechanical gear wear', 'Liquid contamination in optical sensor', 'Compactor jam'],
   },
   {
     id: 'asset-4',
@@ -523,7 +520,7 @@ export const initialInsuranceClaims: InsuranceClaim[] = [
     claimantRole: 'Asset Custodian',
     incidentDate: '2026-07-18',
     incidentType: 'Electrical Surge',
-    incidentDescription: 'High-voltage line spike during monsoon thunderstorm damaged the 12V 5A power supply board and servo controller.',
+    incidentDescription: 'High-voltage line spike during monsoon thunderstorm damaged the 12V 5A power supply board and main controller.',
     requestedClaimAmountRs: 4500,
     deductibleRs: 500,
     approvedPayoutRs: 4000,

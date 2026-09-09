@@ -85,7 +85,7 @@ const campusZonesData: CampusZone[] = [
     solarGenerationKwh: 85,
     co2ReducedKg: 560,
     topContributor: 'Abhyuday N & Green Bond Ambassadors',
-    hotspots: ['CJC Smart RVM Station #1 (Dual-Servo)', 'Mess Rebate QR Scanner', 'Organic Waste Biogas Digest'],
+    hotspots: ['CJC Smart RVM Station #1', 'Mess Rebate QR Scanner', 'Organic Waste Biogas Digest'],
     densityLevel: 'Critical',
   },
   {

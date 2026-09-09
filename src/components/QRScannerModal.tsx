@@ -93,7 +93,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
       return {
         rawValue: clean,
         type: 'RVM_BIN',
-        title: 'CJC Smart RVM Dual-Servo Bin Station #1',
+        title: 'CJC Smart RVM Bin Station #1',
         description: 'Authorized campus PET bottle return node. Place bottle into entry chute to earn 10 Green Points.',
         metadata: {
           stationId: 'CJC-RVM-01',
@@ -391,7 +391,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
     {
       code: 'CJC-RVM:STATION-01',
       type: 'RVM_BIN',
-      title: 'Smart RVM Dual-Servo Bin Station #1',
+      title: 'Smart RVM Bin Station #1',
       desc: 'Simulate scanning the Smart RVM Chute at CJC Cafeteria (+10 Pts)',
       icon: Recycle,
       color: 'emerald',

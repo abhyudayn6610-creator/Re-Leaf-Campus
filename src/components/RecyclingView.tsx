@@ -1,25 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Recycle,
-  Cpu,
   Sparkles,
-  Zap,
   CheckCircle2,
-  AlertCircle,
-  Play,
-  RotateCw,
-  Award,
-  Clock,
-  RefreshCw,
-  Layers,
+  Plus,
+  Minus,
   QrCode,
-  WifiOff,
-  Database
+  Coins,
+  ArrowRight
 } from 'lucide-react';
 import { SensorData, RecyclingLog, UserProfile } from '../types';
 import { bleService } from '../services/bleService';
-import { fetchAiBinPrediction } from '../services/aiService';
-import { ProgressBar } from './ProgressBar';
 
 interface RecyclingViewProps {
   sensorData: SensorData;
@@ -38,32 +29,18 @@ export const RecyclingView: React.FC<RecyclingViewProps> = ({
   onAddPoints,
   onOpenQRScanner,
 }) => {
-  const [isDepositing, setIsDepositing] = useState(false);
-  const [depositSuccessMsg, setDepositSuccessMsg] = useState<string | null>(null);
-  const [binPrediction, setBinPrediction] = useState<string>('Calculating RVM capacity forecast...');
-  const [isLoadingAi, setIsLoadingAi] = useState(false);
-
-  const loadAiContent = async () => {
-    setIsLoadingAi(true);
-    const bPred = await fetchAiBinPrediction(sensorData.binFillPercent, sensorData.bottleCount);
-    setBinPrediction(bPred);
-    setIsLoadingAi(false);
-  };
-
-  useEffect(() => {
-    loadAiContent();
-  }, []);
+  const [quantity, setQuantity] = useState<number>(1);
+  const [isDepositing, setIsDepositing] = useState<boolean>(false);
+  const [lastDepositSuccess, setLastDepositSuccess] = useState<{
+    bottles: number;
+    points: number;
+  } | null>(null);
 
   const handleDepositBottle = async () => {
-    if (sensorData.binFillPercent >= 100) {
-      alert('RVM Bin is 100% full! Please notify custodial team to empty the bin.');
-      return;
-    }
-
     setIsDepositing(true);
-    setDepositSuccessMsg('IR Beam Triggered... Opening Servo Gate (90°)...');
+    const bottleCount = Math.max(1, quantity);
 
-    const res = await bleService.depositBottle();
+    const res = await bleService.depositBottle(bottleCount);
     setIsDepositing(false);
 
     if (res.success) {
@@ -71,222 +48,182 @@ export const RecyclingView: React.FC<RecyclingViewProps> = ({
       const newLog: RecyclingLog = {
         id: `log-${Date.now()}`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        bottleCount: 1,
-        pointsEarned: 10,
+        bottleCount,
+        pointsEarned: res.points,
         user: userProfile.name || 'Abhyuday N',
         department: userProfile.department || 'Department of Science',
       };
       onAddRecyclingLog(newLog);
-      setDepositSuccessMsg('Bottle Accepted! +10 Green Points awarded.');
-      setTimeout(() => setDepositSuccessMsg(null), 4000);
-    }
-  };
+      setLastDepositSuccess({ bottles: bottleCount, points: res.points });
+      setQuantity(1);
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'Ready':
-        return (
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            Machine Ready
-          </span>
-        );
-      case 'Bin Nearly Full':
-        return (
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1.5">
-            <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-            Bin Nearly Full
-          </span>
-        );
-      default:
-        return (
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200 flex items-center gap-1.5">
-            <AlertCircle className="w-3.5 h-3.5 text-red-600" />
-            Bin Full
-          </span>
-        );
+      setTimeout(() => {
+        setLastDepositSuccess(null);
+      }, 5000);
     }
   };
 
   return (
-    <div className="space-y-6 pb-24 animate-fadeIn">
-      {/* Main RVM Status Hero Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-900 via-teal-900 to-emerald-950 text-white shadow-xl relative overflow-hidden border border-emerald-800/40 animate-moving-gradient">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-emerald-800/60">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-              ESP32 Powered IoT Station • SDG 12
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">CJC Reverse Vending Machine</h1>
-            <p className="text-xs sm:text-sm text-emerald-100/80 mt-1">
-              Recycle PET plastic bottles to earn Green Points for CJC Canteen rewards and micro-incentives.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {getStatusBadge(sensorData.systemStatus)}
-          </div>
-        </div>
-
-        {/* Live Metrics Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
-          <div className="p-4 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-sm">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">Live Bottle Count</span>
-            <p className="text-3xl font-black text-white mt-1">{sensorData.bottleCount}</p>
-            <span className="text-[10px] text-emerald-200">Total PET Recycled</span>
+    <div className="max-w-2xl mx-auto py-4 sm:py-8 px-2 animate-fadeIn space-y-6">
+      {/* Reverse Vending Machine Deposit Card */}
+      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden">
+        {/* Card Header Banner */}
+        <div className="bg-gradient-to-br from-emerald-900 via-teal-900 to-emerald-950 text-white p-6 sm:p-8 text-center relative">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-3xl bg-emerald-400/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shadow-inner mb-4">
+            <Recycle className="w-9 h-9 sm:w-11 sm:h-11" />
           </div>
 
-          <div className="p-4 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-sm">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">Bin Fill Level</span>
-            <p className="text-3xl font-black text-white mt-1">{sensorData.binFillPercent}%</p>
-            <span className="text-[10px] text-emerald-200">HC-SR04 Ultrasonic Sensor</span>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-sm">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">Green Points Earned</span>
-            <p className="text-3xl font-black text-emerald-400 mt-1">{sensorData.bottleCount * 10} PTS</p>
-            <span className="text-[10px] text-emerald-200">+10 PTS Per Deposit</span>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-sm">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">Servo Gate Angle</span>
-            <p className="text-3xl font-black text-white mt-1">{sensorData.servoAngle}°</p>
-            <span className="text-[10px] text-emerald-200">
-              {sensorData.servoAngle > 0 ? 'Gate Open (Accepting)' : 'Gate Closed (Standby)'}
-            </span>
-          </div>
-        </div>
-
-        {/* Real-Time Ultrasonic Sensor Capacity Progress Bar */}
-        <div className="mt-6 p-4 rounded-2xl bg-black/20 border border-white/10 backdrop-blur-sm space-y-2">
-          <ProgressBar
-            value={sensorData.binFillPercent}
-            max={100}
-            label="Ultrasonic Bin Storage Capacity"
-            subLabel="Dynamic feedback from HC-SR04 telemetry"
-            valueDisplay={`${sensorData.binFillPercent}% Capacity`}
-            variant="dynamic-fill"
-            size="lg"
-            milestones={[
-              { percent: 50, label: '50% OK' },
-              { percent: 75, label: '75% Warn' },
-              { percent: 90, label: '90% Full' },
-            ]}
-          />
-        </div>
-
-        {/* Interactive Deposit Triggers */}
-        <div className="mt-6 pt-6 border-t border-emerald-800/60 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="space-y-1 text-center sm:text-left">
-            <p className="text-xs font-semibold text-emerald-200">
-              Hardware Status: IR Sensor {sensorData.isIrTriggered ? 'DETECTED' : 'CLEAR'} • Servo Flap {sensorData.servoAngle}°
-            </p>
-            {depositSuccessMsg && (
-              <p className="text-xs font-bold text-emerald-300 animate-pulse">{depositSuccessMsg}</p>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            {onOpenQRScanner && (
-              <button
-                onClick={onOpenQRScanner}
-                className="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 transition-all flex items-center justify-center gap-2"
-              >
-                <QrCode className="w-4 h-4 text-emerald-300" />
-                <span>Scan Station QR</span>
-              </button>
-            )}
-
-            <button
-              id="deposit-bottle-btn"
-              onClick={handleDepositBottle}
-              disabled={isDepositing || sensorData.binFillPercent >= 100}
-              className="flex-1 sm:flex-none px-6 py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-black text-sm shadow-lg shadow-emerald-400/20 transition-all flex items-center justify-center gap-2"
-            >
-              <Play className="w-4 h-4" />
-              {isDepositing ? 'Processing Deposit...' : 'Deposit PET Bottle Now'}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Daily Target & Quota Progress Bars */}
-      <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-4">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-          <Award className="w-4 h-4 text-emerald-600" />
-          Recycling Targets & Department Quota
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-            <ProgressBar
-              value={3}
-              max={5}
-              label="Your Daily Student Recycling Quota"
-              subLabel="Goal: 5 bottles/day for student wellness certification"
-              valueDisplay="3 of 5 Bottles"
-              variant="gradient-emerald"
-              size="md"
-            />
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-            <ProgressBar
-              value={420}
-              max={600}
-              label={`${userProfile.department || 'Science'} Monthly Quota`}
-              subLabel="Inter-department sustainability cup contribution"
-              valueDisplay="420 / 600 Bottles (70%)"
-              variant="gradient-blue"
-              size="md"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* AI Capacity Prediction Card */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/80 shadow-sm flex items-start gap-3.5">
-        <div className="p-3 rounded-2xl bg-emerald-600 text-white flex-shrink-0 mt-0.5">
-          <Sparkles className="w-5 h-5" />
-        </div>
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-900">
-            AI Bin Capacity & Predictive Maintenance
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-emerald-300 bg-emerald-800/60 px-3 py-1 rounded-full border border-emerald-700/50">
+            CJC Smart Campus • SDG 12
           </span>
-          <p className="text-xs sm:text-sm text-slate-800 font-medium mt-1 leading-relaxed">
-            {binPrediction}
+
+          <h1 className="text-2xl sm:text-3xl font-black text-white mt-3">
+            Reverse Vending Machine
+          </h1>
+          <p className="text-xs sm:text-sm text-emerald-100/90 max-w-md mx-auto mt-2 leading-relaxed">
+            Deposit clean PET plastic bottles into the campus chute to earn instant Green Points for canteen mess discounts and rewards.
           </p>
         </div>
-      </div>
 
-      {/* Today's Recycling Logs */}
-      <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-4">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-          <Clock className="w-4 h-4 text-emerald-600" />
-          Today's CJC Recycling Feed
-        </h3>
-
-        <div className="divide-y divide-slate-100">
-          {recyclingLogs.map((log) => (
-            <div key={log.id} className="py-3 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
-                  <Recycle className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="font-bold text-xs text-slate-900">{log.user}</p>
-                  <p className="text-[11px] text-slate-500">{log.department} • {log.timestamp}</p>
-                </div>
+        {/* Deposit Control Body */}
+        <div className="p-6 sm:p-8 space-y-6">
+          {/* Success Banner */}
+          {lastDepositSuccess && (
+            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-3 animate-fadeIn">
+              <div className="p-2 rounded-xl bg-emerald-500 text-white flex-shrink-0">
+                <CheckCircle2 className="w-5 h-5" />
               </div>
-
-              <div className="text-right">
-                <span className="text-xs font-extrabold text-emerald-700 block">+{log.pointsEarned} Green Points</span>
-                <span className="text-[11px] text-slate-400">{log.bottleCount} PET Bottle(s)</span>
+              <div className="flex-1">
+                <p className="font-extrabold text-sm text-emerald-900">
+                  Deposit Accepted! +{lastDepositSuccess.points} Green Points Credited
+                </p>
+                <p className="text-xs text-emerald-700 mt-0.5">
+                  Successfully logged {lastDepositSuccess.bottles} PET bottle{lastDepositSuccess.bottles > 1 ? 's' : ''} to {userProfile.name}.
+                </p>
               </div>
             </div>
-          ))}
+          )}
+
+          {/* Bottle Quantity Selector */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                Number of PET Bottles to Deposit
+              </label>
+              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                +10 Points / Bottle
+              </span>
+            </div>
+
+            {/* Stepper Input */}
+            <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                disabled={quantity <= 1 || isDepositing}
+                className="w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition-all active:scale-95"
+                title="Decrease quantity"
+              >
+                <Minus className="w-5 h-5" />
+              </button>
+
+              <div className="text-center">
+                <span className="text-3xl font-black text-slate-900 block font-mono">
+                  {quantity}
+                </span>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
+                  PET Bottle{quantity > 1 ? 's' : ''}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setQuantity((prev) => Math.min(20, prev + 1))}
+                disabled={quantity >= 20 || isDepositing}
+                className="w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition-all active:scale-95"
+                title="Increase quantity"
+              >
+                <Plus className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Quick Preset Buttons */}
+            <div className="grid grid-cols-4 gap-2 pt-1">
+              {[1, 2, 3, 5].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setQuantity(preset)}
+                  disabled={isDepositing}
+                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                    quantity === preset
+                      ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-600 ring-offset-1'
+                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  }`}
+                >
+                  {preset} {preset === 1 ? 'Bottle' : 'Bottles'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Reward Summary Box */}
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-emerald-600 text-white shadow-sm">
+                <Coins className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-900 block">
+                  Reward Rate
+                </span>
+                <span className="text-xs text-slate-600">
+                  Instant campus mess credit
+                </span>
+              </div>
+            </div>
+
+            <div className="text-right">
+              <span className="text-xl font-black text-emerald-700 block">
+                +{quantity * 10} Points
+              </span>
+              <span className="text-[11px] font-medium text-slate-500">
+                ₹{(quantity * 10 * 0.25).toFixed(2)} Mess Value
+              </span>
+            </div>
+          </div>
+
+          {/* Main Deposit Action Button */}
+          <button
+            id="deposit-bottle-main-btn"
+            type="button"
+            onClick={handleDepositBottle}
+            disabled={isDepositing}
+            className="w-full py-4 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-black text-base shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2.5 active:scale-[0.98] disabled:opacity-60"
+          >
+            <Recycle className={`w-5 h-5 ${isDepositing ? 'animate-spin' : ''}`} />
+            <span>
+              {isDepositing
+                ? 'Processing Deposit...'
+                : `Deposit ${quantity} Bottle${quantity > 1 ? 's' : ''} (+${quantity * 10} Points)`}
+            </span>
+          </button>
+
+          {/* Optional QR Scanner Trigger */}
+          {onOpenQRScanner && (
+            <div className="pt-2 text-center">
+              <button
+                type="button"
+                onClick={onOpenQRScanner}
+                className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-700 transition-colors"
+              >
+                <QrCode className="w-4 h-4 text-emerald-600" />
+                <span>At the physical machine? Scan Station QR Code</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
 };
-

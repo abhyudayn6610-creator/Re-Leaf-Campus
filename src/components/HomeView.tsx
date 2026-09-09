@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Sparkles,
-  Bluetooth,
   Coins,
   Leaf,
   Share2,
@@ -19,7 +18,8 @@ import {
   QrCode,
   Database,
   Target,
-  BarChart3
+  BarChart3,
+  Recycle
 } from 'lucide-react';
 import { SensorData, UserProfile, TabType } from '../types';
 import { fetchAiSustainabilityInsights } from '../services/aiService';
@@ -33,7 +33,6 @@ interface HomeViewProps {
   totalGreenCapitalRaisedRs: number;
   totalMoneySavedRs: number;
   totalCo2SavedKg: number;
-  onOpenBleModal: () => void;
   onNavigate: (tab: TabType) => void;
   onOpenQRScanner?: () => void;
   onOpenOfflineStorage?: () => void;
@@ -46,7 +45,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   totalGreenCapitalRaisedRs,
   totalMoneySavedRs,
   totalCo2SavedKg,
-  onOpenBleModal,
   onNavigate,
   onOpenQRScanner,
   onOpenOfflineStorage,
@@ -96,12 +94,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
             )}
 
             <button
-              id="home-connect-esp32-btn"
-              onClick={onOpenBleModal}
+              id="home-deposit-bottles-btn"
+              onClick={() => onNavigate('recycling')}
               className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-400 text-emerald-950 font-bold text-xs hover:bg-emerald-300 transition-all shadow-md shadow-emerald-400/20"
             >
-              <Bluetooth className="w-4 h-4" />
-              {sensorData.bleStatus === 'Connected' ? 'ESP32 Live' : 'Connect ESP32'}
+              <Recycle className="w-4 h-4" />
+              <span>Deposit Bottles</span>
             </button>
 
             <button
@@ -315,29 +313,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            Live Sensor Telemetry & Sustainability Index
+            Campus Sustainability Index & Impact
           </h2>
 
-          <div
-            onClick={onOpenBleModal}
-            className={`cursor-pointer inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border transition-all ${
-              sensorData.bleStatus === 'Connected'
-                ? 'bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200'
-                : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
-            }`}
-          >
-            <span
-              className={`w-2 h-2 rounded-full ${
-                sensorData.bleStatus === 'Connected'
-                  ? 'bg-emerald-500 animate-ping'
-                  : 'bg-amber-500'
-              }`}
-            />
-            <span>
-              {sensorData.bleStatus === 'Connected'
-                ? `LIVE TELEMETRY: ${sensorData.deviceName}`
-                : 'Sensor Disconnected (Click to Connect ESP32)'}
-            </span>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>RVM Campus Station Active</span>
           </div>
         </div>
 
@@ -354,24 +335,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <p className="text-[11px] text-emerald-600 font-medium mt-1">PET Bottles Recycled</p>
           </div>
 
-          {/* 2. Bin Fill Level */}
+          {/* 2. CO2 Offset */}
           <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Bin Fill Level</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">CO₂ Avoided</span>
               <div className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
                 <TrendingUp className="w-4 h-4" />
               </div>
             </div>
-            <p className="text-2xl font-extrabold text-slate-900">{sensorData.binFillPercent}%</p>
-            <div className="mt-2">
-              <ProgressBar
-                value={sensorData.binFillPercent}
-                max={100}
-                variant="dynamic-fill"
-                size="xs"
-                showPercentage={false}
-              />
-            </div>
+            <p className="text-2xl font-extrabold text-slate-900">{(sensorData.bottleCount * 0.05).toFixed(2)} kg</p>
+            <p className="text-[11px] text-emerald-600 font-medium mt-1">Direct Carbon Offset</p>
           </div>
 
           {/* 3. Sustainability Score */}

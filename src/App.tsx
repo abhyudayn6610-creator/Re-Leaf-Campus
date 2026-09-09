@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
-import { BLEModal } from './components/BLEModal';
 import { LoginModal } from './components/LoginModal';
 import { BottomNav, TabType } from './components/BottomNav';
 import { HomeView } from './components/HomeView';
@@ -29,6 +28,7 @@ import {
 } from './types';
 import { bleService } from './services/bleService';
 import { offlineStorage } from './services/offlineStorageService';
+import { firestoreService } from './services/firestoreService';
 import { QRScannerModal } from './components/QRScannerModal';
 import { OfflineStorageModal } from './components/OfflineStorageModal';
 import {
@@ -147,7 +147,6 @@ export default function App() {
     return initialMessVouchers;
   });
 
-  const [isBleModalOpen, setIsBleModalOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
   const [isOfflineModalOpen, setIsOfflineModalOpen] = useState(false);
@@ -164,12 +163,55 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  // Subscribe to live BLE service telemetry
+  // Subscribe to live RVM telemetry
   useEffect(() => {
     const unsubscribe = bleService.subscribe((data) => {
       setSensorData(data);
     });
     return () => unsubscribe();
+  }, []);
+
+  // Firebase Auth and Firestore live synchronization
+  useEffect(() => {
+    const unsubAuth = firestoreService.onAuthChange(async (user) => {
+      if (user) {
+        const cloudProfile = await firestoreService.fetchUserProfile(user.uid);
+        if (cloudProfile) {
+          setUserProfile((prev) => ({
+            ...prev,
+            ...cloudProfile,
+          }));
+        } else {
+          firestoreService.syncUserProfile(userProfile);
+        }
+      }
+    });
+
+    const unsubLogs = firestoreService.subscribeRecyclingLogs((remoteLogs) => {
+      if (remoteLogs && remoteLogs.length > 0) {
+        setRecyclingLogs((prev) => {
+          const ids = new Set(prev.map((l) => l.id));
+          const newItems = remoteLogs.filter((l) => !ids.has(l.id));
+          return newItems.length > 0 ? [...newItems, ...prev] : prev;
+        });
+      }
+    });
+
+    const unsubResources = firestoreService.subscribeResources((remoteResources) => {
+      if (remoteResources && remoteResources.length > 0) {
+        setResources((prev) => {
+          const ids = new Set(prev.map((r) => r.id));
+          const newItems = remoteResources.filter((r) => !ids.has(r.id));
+          return newItems.length > 0 ? [...newItems, ...prev] : prev;
+        });
+      }
+    });
+
+    return () => {
+      unsubAuth();
+      unsubLogs();
+      unsubResources();
+    };
   }, []);
 
   // Update sync count and network status
@@ -257,12 +299,14 @@ export default function App() {
       if (typeof window !== 'undefined') {
         localStorage.setItem('cjc_relaf_user_profile', JSON.stringify(newProfile));
       }
+      firestoreService.syncUserProfile(newProfile);
       return newProfile;
     });
   };
 
   // Handler for adding new Green Bond investment
   const handleAddBondInvestment = (newInvestment: GreenBondInvestment) => {
+    firestoreService.addGreenBondInvestment(newInvestment);
     setGreenBondInvestments((prev) => {
       const updated = [newInvestment, ...prev];
       if (typeof window !== 'undefined') {
@@ -317,6 +361,7 @@ export default function App() {
 
   // Handler for redeeming Mess Discount Voucher
   const handleRedeemMessVoucher = (newVoucher: MessDiscountVoucher, pointsCost: number) => {
+    firestoreService.addMessVoucher(newVoucher);
     setMessDiscountVouchers((prev) => {
       const updated = [newVoucher, ...prev];
       if (typeof window !== 'undefined') {
@@ -333,6 +378,7 @@ export default function App() {
       if (typeof window !== 'undefined') {
         localStorage.setItem('cjc_relaf_user_profile', JSON.stringify(updated));
       }
+      firestoreService.syncUserProfile(updated);
       return updated;
     });
 
@@ -416,6 +462,7 @@ export default function App() {
   };
 
   const handleAddResource = (newResource: ResourceItem) => {
+    firestoreService.addResource(newResource);
     setResources((prev) => [newResource, ...prev]);
     setUserProfile((prev) => {
       const updated = {
@@ -426,6 +473,7 @@ export default function App() {
       if (typeof window !== 'undefined') {
         localStorage.setItem('cjc_relaf_user_profile', JSON.stringify(updated));
       }
+      firestoreService.syncUserProfile(updated);
       return updated;
     });
 
@@ -438,6 +486,7 @@ export default function App() {
   };
 
   const handleAddRecyclingLog = (log: RecyclingLog) => {
+    firestoreService.addRecyclingLog(log);
     setRecyclingLogs((prev) => [log, ...prev]);
   };
 
@@ -451,6 +500,7 @@ export default function App() {
       if (typeof window !== 'undefined') {
         localStorage.setItem('cjc_relaf_user_profile', JSON.stringify(updated));
       }
+      firestoreService.syncUserProfile(updated);
       return updated;
     });
 
@@ -491,7 +541,6 @@ export default function App() {
       <Header
         sensorData={sensorData}
         userProfile={userProfile}
-        onOpenBleModal={() => setIsBleModalOpen(true)}
         onOpenLoginModal={() => setIsLoginModalOpen(true)}
         onOpenQRScanner={() => setIsQRModalOpen(true)}
         onOpenOfflineStorage={() => setIsOfflineModalOpen(true)}
@@ -509,7 +558,6 @@ export default function App() {
             totalGreenCapitalRaisedRs={totalGreenCapitalRaisedRs}
             totalMoneySavedRs={totalMoneySavedRs}
             totalCo2SavedKg={totalCo2SavedKg}
-            onOpenBleModal={() => setIsBleModalOpen(true)}
             onNavigate={(tab) => setActiveTab(tab)}
             onOpenQRScanner={() => setIsQRModalOpen(true)}
             onOpenOfflineStorage={() => setIsOfflineModalOpen(true)}
@@ -598,16 +646,6 @@ export default function App() {
 
       {/* Toast Notification Container */}
       <ToastContainer toasts={toasts} onDismiss={handleDismissToast} />
-
-      {/* ESP32 BLE Hardware Debug Modal */}
-      <BLEModal
-        isOpen={isBleModalOpen}
-        onClose={() => setIsBleModalOpen(false)}
-        sensorData={sensorData}
-        userProfile={userProfile}
-        onAddRecyclingLog={handleAddRecyclingLog}
-        onAddPoints={handleAddPoints}
-      />
 
       {/* Student Credentials Login Modal */}
       <LoginModal

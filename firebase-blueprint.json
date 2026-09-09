@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with sustainability points and campus identity",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique Firebase Auth UID" },
+        "name": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["Student", "Faculty", "Campus Admin"] },
+        "department": { "type": "string", "maxLength": 100 },
+        "classSection": { "type": "string", "maxLength": 50 },
+        "idNumber": { "type": "string", "maxLength": 50 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "greenPoints": { "type": "number" },
+        "sustainabilityScore": { "type": "number" },
+        "totalBottlesRecycled": { "type": "number" },
+        "totalResourcesShared": { "type": "number" },
+        "level": { "type": "string", "maxLength": 50 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "role", "department", "greenPoints"]
+    },
+    "RecyclingLog": {
+      "title": "RecyclingLog",
+      "description": "Log of bottles deposited at reverse vending machine",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "user": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 100 },
+        "bottleCount": { "type": "number" },
+        "pointsEarned": { "type": "number" },
+        "timestamp": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "bottleCount", "pointsEarned", "user"]
+    },
+    "ResourceItem": {
+      "title": "ResourceItem",
+      "description": "Shared campus equipment or educational resource",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string", "maxLength": 150 },
+        "category": { "type": "string", "enum": ["Books", "Laboratory Equipment", "Electronics", "Furniture", "Stationery"] },
+        "condition": { "type": "string", "enum": ["Like New", "Good", "Fair"] },
+        "availability": { "type": "string", "enum": ["Available", "Reserved", "In Use"] },
+        "department": { "type": "string", "maxLength": 100 },
+        "location": { "type": "string", "maxLength": 100 },
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string", "maxLength": 100 },
+        "contactEmail": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "co2SavedKg": { "type": "number" },
+        "estimatedValueRs": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "category", "condition", "availability", "ownerName"]
+    },
+    "GreenBondInvestment": {
+      "title": "GreenBondInvestment",
+      "description": "Student/faculty micro-investment in campus clean energy projects",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "projectTitle": { "type": "string", "maxLength": 150 },
+        "investorName": { "type": "string", "maxLength": 100 },
+        "investorRole": { "type": "string", "enum": ["Student", "Alumni", "Faculty", "Parent"] },
+        "investedAmountRs": { "type": "number" },
+        "tenureYears": { "type": "number" },
+        "interestRate": { "type": "number" },
+        "simpleInterestRs": { "type": "number" },
+        "maturityAmountRs": { "type": "number" },
+        "investmentDate": { "type": "string" },
+        "maturityDate": { "type": "string" },
+        "certificateId": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["id", "userId", "projectId", "investorName", "investedAmountRs", "certificateId"]
+    },
+    "MessDiscountVoucher": {
+      "title": "MessDiscountVoucher",
+      "description": "Redeemed campus mess/cafeteria discount voucher",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "voucherCode": { "type": "string", "maxLength": 50 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "pointsRedeemed": { "type": "number" },
+        "discountValueRs": { "type": "number" },
+        "messCanteenLocation": { "type": "string", "maxLength": 100 },
+        "issuedAt": { "type": "string" },
+        "expiryDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Redeemed"] }
+      },
+      "required": ["id", "userId", "voucherCode", "pointsRedeemed", "discountValueRs", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Stores individual user profile and sustainability metrics"
+    },
+    "/recycling_logs/{logId}": {
+      "schema": "RecyclingLog",
+      "description": "Public logs of reverse vending machine deposits"
+    },
+    "/resources/{resourceId}": {
+      "schema": "ResourceItem",
+      "description": "Repository of shared lab equipment, books, and campus resources"
+    },
+    "/green_bonds/{investmentId}": {
+      "schema": "GreenBondInvestment",
+      "description": "Records of campus green bond investments"
+    },
+    "/mess_vouchers/{voucherId}": {
+      "schema": "MessDiscountVoucher",
+      "description": "Student cafeteria and mess discount vouchers"
+    }
+  }
+}

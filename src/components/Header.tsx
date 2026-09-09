@@ -1,11 +1,10 @@
 import React from 'react';
-import { Leaf, Bluetooth, Cpu, UserCheck, GraduationCap, QrCode, Database, Wifi, WifiOff } from 'lucide-react';
+import { Leaf, UserCheck, GraduationCap, QrCode, Database, Wifi, WifiOff } from 'lucide-react';
 import { SensorData, UserProfile } from '../types';
 
 interface HeaderProps {
   sensorData: SensorData;
   userProfile: UserProfile;
-  onOpenBleModal: () => void;
   onOpenLoginModal: () => void;
   onOpenQRScanner?: () => void;
   onOpenOfflineStorage?: () => void;
@@ -16,16 +15,12 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   sensorData,
   userProfile,
-  onOpenBleModal,
   onOpenLoginModal,
   onOpenQRScanner,
   onOpenOfflineStorage,
   isOffline = false,
   pendingSyncCount = 0,
 }) => {
-  const isConnected = sensorData.bleStatus === 'Connected';
-  const isConnecting = sensorData.bleStatus === 'Connecting';
-
   return (
     <header className="sticky top-0 z-30 bg-emerald-950/90 backdrop-blur-md text-white border-b border-emerald-800/50 px-3 sm:px-4 py-2.5 sm:py-3 shadow-md">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
@@ -47,7 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Center/Right Action Bar: QR Scanner, Offline Storage, Student Login & Sensor BLE */}
+        {/* Center/Right Action Bar: QR Scanner, Offline Storage, Student Login */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           
           {/* Quick QR Scanner Action */}
@@ -119,44 +114,6 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="lg:hidden font-mono text-[11px] text-emerald-300">
               {userProfile.idNumber}
             </span>
-          </button>
-
-          {/* Sensor BLE Connection Status Button */}
-          <button
-            id="connect-esp32-btn"
-            onClick={onOpenBleModal}
-            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-medium text-xs transition-all shadow-sm ${
-              isConnected
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
-                : isConnecting
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse'
-                : 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-emerald-900/30'
-            }`}
-          >
-            <Bluetooth className={`w-3.5 h-3.5 ${isConnected ? 'text-emerald-400' : ''}`} />
-            <span className="hidden xl:inline">
-              {isConnected ? 'ESP32 Live' : isConnecting ? 'Connecting...' : 'Connect ESP32'}
-            </span>
-            <span className="xl:hidden">
-              {isConnected ? 'BLE' : 'Connect'}
-            </span>
-            <span
-              className={`w-2 h-2 rounded-full ${
-                isConnected
-                  ? 'bg-emerald-400 animate-ping'
-                  : isConnecting
-                  ? 'bg-amber-400'
-                  : 'bg-red-400'
-              }`}
-            />
-          </button>
-
-          <button
-            onClick={onOpenBleModal}
-            title="ESP32 Hardware Console & Sensors"
-            className="p-2 rounded-xl bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 border border-emerald-700/50 transition-colors"
-          >
-            <Cpu className="w-4 h-4" />
           </button>
         </div>
       </div>

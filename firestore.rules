@@ -1,0 +1,110 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Diagnostic/connectivity check doc
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // User Profile Validation & Rules
+    function isValidUser(data) {
+      return data.name is string && data.name.size() <= 100 &&
+             data.role in ['Student', 'Faculty', 'Campus Admin'] &&
+             data.department is string && data.department.size() <= 100 &&
+             data.greenPoints is number && data.greenPoints >= 0;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming());
+    }
+
+    // Reverse Vending Machine Logs
+    function isValidRecyclingLog(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.bottleCount is number && data.bottleCount > 0 && data.bottleCount <= 100 &&
+             data.pointsEarned is number && data.pointsEarned >= 0 &&
+             data.user is string && data.user.size() <= 100;
+    }
+
+    match /recycling_logs/{logId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid && isValidRecyclingLog(incoming());
+    }
+
+    // Shared Campus Resources
+    function isValidResource(data) {
+      return data.title is string && data.title.size() <= 150 &&
+             data.category in ['Books', 'Laboratory Equipment', 'Electronics', 'Furniture', 'Stationery'] &&
+             data.condition in ['Like New', 'Good', 'Fair'] &&
+             data.availability in ['Available', 'Reserved', 'In Use'] &&
+             data.ownerName is string && data.ownerName.size() <= 100;
+    }
+
+    match /resources/{resourceId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && incoming().ownerId == request.auth.uid && isValidResource(incoming());
+      allow update: if isSignedIn() && isValidResource(incoming());
+      allow delete: if isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    // Green Bond Investments
+    function isValidGreenBond(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.projectId is string && data.projectId.size() <= 128 &&
+             data.investorName is string && data.investorName.size() <= 100 &&
+             data.investedAmountRs is number && data.investedAmountRs >= 100 && data.investedAmountRs <= 50000 &&
+             data.certificateId is string && data.certificateId.size() <= 100;
+    }
+
+    match /green_bonds/{investmentId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidGreenBond(incoming());
+    }
+
+    // Mess & Canteen Discount Vouchers
+    function isValidMessVoucher(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.voucherCode is string && data.voucherCode.size() <= 50 &&
+             data.pointsRedeemed is number && data.pointsRedeemed > 0 &&
+             data.discountValueRs is number && data.discountValueRs > 0 &&
+             data.status in ['Active', 'Redeemed'];
+    }
+
+    match /mess_vouchers/{voucherId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidMessVoucher(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && incoming().userId == existing().userId;
+    }
+  }
+}

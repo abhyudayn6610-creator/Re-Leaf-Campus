@@ -1,5 +1,3 @@
-export type BLEConnectionStatus = 'Connected' | 'Connecting' | 'Disconnected';
-
 export type TabType =
   | 'home'
   | 'resources'
@@ -14,13 +12,10 @@ export type SystemStatus = 'Ready' | 'Bin Nearly Full' | 'Bin Full';
 
 export interface SensorData {
   bottleCount: number;
-  binFillPercent: number; // calculated from HC-SR04 ultrasonic sensor distance
-  temperature: number; // DHT22 (°C)
-  humidity: number; // DHT22 (%)
-  isIrTriggered: boolean; // IR sensor bottle detection
-  servoAngle: number; // Servo motor angle (0° = closed, 90° = open)
+  binFillPercent: number;
+  temperature: number;
+  humidity: number;
   systemStatus: SystemStatus;
-  bleStatus: BLEConnectionStatus;
   deviceName?: string;
   lastUpdated: string;
 }
